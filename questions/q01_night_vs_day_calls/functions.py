@@ -56,3 +56,29 @@ def parse_bpd_datetime(values: pd.Series, tz: str = LOCAL_TZ) -> pd.Series:
     """
     utc = pd.to_datetime(values, format=BPD_DATETIME_FORMAT, utc=True, errors="coerce")
     return utc.dt.tz_convert(tz)
+
+def load_calls(path: str | Path) -> pd.DataFrame:
+    """Load and clean the BPD Calls for Service CSV.
+
+    Cleaning steps: convert ``CreateDatetime`` to local time (new column
+    ``datetime``), drop calls with no usable time, and shorten ``Call_Type``
+    by removing the ``"CFS "`` prefix (new column ``call_type``).
+
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        Location of the raw Calls for Service CSV.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per call, with the original columns plus ``datetime``
+        (local time) and ``call_type`` (str).
+    """
+    calls = pd.read_csv(path, low_memory=False)
+    calls["datetime"] = parse_bpd_datetime(calls["CreateDatetime"])
+    calls = calls.dropna(subset=["datetime"]).reset_index(drop=True)
+    calls["call_type"] = (
+        calls["Call_Type"].astype(str).str.replace(r"^CFS\s+", "", regex=True).str.strip()
+    )
+    return calls

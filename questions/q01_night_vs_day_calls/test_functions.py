@@ -34,3 +34,16 @@ def test_parse_converts_utc_to_pacific_in_summer_and_winter() -> None:
 def test_parse_turns_bad_values_into_nat() -> None:
     raw = pd.Series(["not a date", None])
     assert functions.parse_bpd_datetime(raw).isna().all()
+
+    # --- load_calls ----------------------------------------------------------
+
+def test_load_calls_cleans_types_and_drops_missing_times(tmp_path: Path) -> None:
+    csv = tmp_path / "calls.csv"
+    pd.DataFrame({
+        "CreateDatetime": ["2024/07/01 03:00:00+00", None],
+        "Call_Type": ["CFS 415 - Disturbance", "CFS T - Traffic Stop"],
+    }).to_csv(csv, index=False)
+    calls = functions.load_calls(csv)
+    assert len(calls) == 1
+    assert calls.loc[0, "call_type"] == "415 - Disturbance"
+    assert calls.loc[0, "datetime"].hour == 20
