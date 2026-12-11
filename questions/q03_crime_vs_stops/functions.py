@@ -296,3 +296,156 @@ def assign_neighborhood(
     labels[first["_row"].to_numpy()] = first["neighborhood"].to_numpy()
     out[area_col] = labels
     return out
+
+
+def counts_by_area(
+    df: pd.DataFrame,
+    area_col: str,
+    id_col: str | None = None,
+    all_areas: list[str] | None = None,
+    missing_label: str | None = None,
+    count_name: str = "count",
+) -> pd.DataFrame:
+    """Count records (or distinct record IDs) per area as a tidy table.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        One row per record (or per record part, e.g. per statute).
+    area_col : str
+        Column with the area label. Missing labels mean "not placed in any
+        area".
+    id_col : str, optional
+        If given, count distinct values of this column per area instead of
+        rows. Use it when one record spans several rows (crime: one row per
+        statute; stops: one row per person).
+    all_areas : list of str, optional
+        Every valid area. Areas with no records get a count of 0. This is the
+        one place a 0 is filled in: all records were checked and none fell in
+        that area. Without it, only areas that appear in ``df`` are returned.
+    missing_label : str, optional
+        If given, records with a missing area are counted in an extra row with
+        this label (placed last), so unassigned records stay visible. If not
+        given, they are left out.
+    count_name : str, default "count"
+        Name of the count column.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Columns ``area_col`` and ``count_name`` (int), one row per area,
+        sorted by area name, with the ``missing_label`` row (if any) last.
+
+    Raises
+    ------
+    KeyError
+        If ``area_col`` or ``id_col`` is not a column of ``df``.
+    ValueError
+        If ``df`` contains an area that is not in ``all_areas``, or
+        ``missing_label`` is also a real area name.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> df = pd.DataFrame({"area": ["A", "A", "B", None], "case": [1, 1, 2, 3]})
+    >>> counts_by_area(df, "area", id_col="case", all_areas=["A", "B", "C"],
+    ...                missing_label="(unassigned)")
+               area  count
+    0             A      1
+    1             B      1
+    2             C      0
+    3  (unassigned)      1
+    """
+    for col in (area_col, id_col):
+        if col is not None and col not in df.columns:
+            raise KeyError(f"column {col!r} not found")
+
+    placed = df[df[area_col].notna()]
+    grouped = placed.groupby(area_col, sort=True)
+    counts = grouped[id_col].nunique() if id_col else grouped.size()
+
+    if all_areas is not None:
+        unknown = sorted(set(counts.index) - set(all_areas))
+        if unknown:
+            raise ValueError(f"areas not in all_areas: {unknown}")
+        counts = counts.reindex(sorted(all_areas), fill_value=0)
+
+    if missing_label is not None:
+        if missing_label in counts.index:
+            raise ValueError(f"missing_label {missing_label!r} is also an area name")
+        unplaced = df[df[area_col].isna()]
+        n_missing = unplaced[id_col].nunique() if id_col else len(unplaced)
+        counts = pd.concat([counts, pd.Series({missing_label: n_missing})])
+
+    out = counts.astype(int).rename(count_name).rename_axis(area_col).reset_index()
+    return out
+
+
+def merge_area_counts(
+    left: pd.DataFrame,
+    right: pd.DataFrame,
+    area_col: str,
+    fill_value: float | None = 0,
+) -> pd.DataFrame:
+    """Outer-join two per-area count tables on the area column.
+
+    An area that appears in only one table gets ``fill_value`` in the other
+    table's columns. Filling with 0 is right when both tables were built with
+    ``counts_by_area`` from complete record lists over the same areas: an area
+    missing from a table then truly had no records. Pass ``fill_value=None``
+    to keep such gaps as NaN instead.
+
+    Parameters
+    ----------
+    left, right : pandas.DataFrame
+        Tables with ``area_col`` plus one or more value columns. Value column
+        names must not overlap.
+    area_col : str
+        Name of the area column in both tables.
+    fill_value : float or None, default 0
+        Value for areas missing from one table; ``None`` leaves NaN.
+
+    Returns
+    -------
+    pandas.DataFrame
+        ``area_col`` followed by the left then right value columns, one row
+        per area, sorted by area. Count columns stay integers when filled.
+
+    Raises
+    ------
+    KeyError
+        If ``area_col`` is missing from either table.
+    ValueError
+        If an area appears more than once in a table, or the two tables share
+        a value column name.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> crime = pd.DataFrame({"area": ["A", "B"], "crimes": [5, 2]})
+    >>> stops = pd.DataFrame({"area": ["B", "C"], "stops": [7, 1]})
+    >>> merge_area_counts(crime, stops, "area")
+      area  crimes  stops
+    0    A       5      0
+    1    B       2      7
+    2    C       0      1
+    """
+    for name, table in (("left", left), ("right", right)):
+        if area_col not in table.columns:
+            raise KeyError(f"{name} table has no column {area_col!r}")
+        if table[area_col].duplicated().any():
+            raise ValueError(f"{name} table has repeated areas")
+    shared = (set(left.columns) & set(right.columns)) - {area_col}
+    if shared:
+        raise ValueError(f"tables share value columns: {sorted(shared)}")
+
+    merged = left.merge(right, on=area_col, how="outer", sort=True)
+    if fill_value is not None:
+        value_cols = [col for col in merged.columns if col != area_col]
+        for col in value_cols:
+            source = left if col in left.columns else right
+            filled = merged[col].fillna(fill_value)
+            if pd.api.types.is_integer_dtype(source[col]) and float(fill_value).is_integer():
+                filled = filled.astype(source[col].dtype)
+            merged[col] = filled
+    return merged.reset_index(drop=True)

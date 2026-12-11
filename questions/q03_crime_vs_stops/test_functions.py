@@ -206,3 +206,88 @@ def test_assign_neighborhood_empty_input() -> None:
 def test_assign_neighborhood_missing_column() -> None:
     with pytest.raises(KeyError):
         functions.assign_neighborhood(pd.DataFrame({"lat": [0.5]}), _squares())
+
+
+# --------------------------------------------------------------- counts_by_area
+
+def test_counts_by_area_counts_distinct_ids() -> None:
+    # Case 1 has two statute rows in A; it must count once.
+    df = pd.DataFrame({"area": ["A", "A", "A", "B"], "case": ["1", "1", "2", "3"]})
+    out = functions.counts_by_area(df, "area", id_col="case")
+    assert out.to_dict("list") == {"area": ["A", "B"], "count": [2, 1]}
+
+
+def test_counts_by_area_counts_rows_without_id() -> None:
+    df = pd.DataFrame({"area": ["B", "A", "B"]})
+    out = functions.counts_by_area(df, "area", count_name="stops")
+    assert out.to_dict("list") == {"area": ["A", "B"], "stops": [1, 2]}
+
+
+def test_counts_by_area_fills_zero_for_known_empty_areas() -> None:
+    df = pd.DataFrame({"area": ["A"], "id": [1]})
+    out = functions.counts_by_area(df, "area", id_col="id", all_areas=["C", "A", "B"])
+    assert out.to_dict("list") == {"area": ["A", "B", "C"], "count": [1, 0, 0]}
+
+
+def test_counts_by_area_missing_area_dropped_or_flagged() -> None:
+    df = pd.DataFrame({"area": ["A", None, float("nan")], "id": [1, 2, 3]})
+    dropped = functions.counts_by_area(df, "area", id_col="id")
+    assert dropped.to_dict("list") == {"area": ["A"], "count": [1]}
+    flagged = functions.counts_by_area(df, "area", id_col="id", missing_label="(unassigned)")
+    assert flagged.to_dict("list") == {"area": ["A", "(unassigned)"], "count": [1, 2]}
+
+
+def test_counts_by_area_empty_input() -> None:
+    df = pd.DataFrame({"area": pd.Series([], dtype=object), "id": pd.Series([], dtype=object)})
+    assert functions.counts_by_area(df, "area", id_col="id").empty
+    out = functions.counts_by_area(df, "area", id_col="id", all_areas=["A"], missing_label="(none)")
+    assert out.to_dict("list") == {"area": ["A", "(none)"], "count": [0, 0]}
+
+
+def test_counts_by_area_errors() -> None:
+    df = pd.DataFrame({"area": ["A", "Z"], "id": [1, 2]})
+    with pytest.raises(KeyError):
+        functions.counts_by_area(df, "nope")
+    with pytest.raises(KeyError):
+        functions.counts_by_area(df, "area", id_col="nope")
+    with pytest.raises(ValueError, match="Z"):
+        functions.counts_by_area(df, "area", all_areas=["A"])
+    with pytest.raises(ValueError, match="also an area"):
+        functions.counts_by_area(df, "area", missing_label="A")
+
+
+# ------------------------------------------------------------ merge_area_counts
+
+def test_merge_area_counts_outer_join_fills_zero_and_keeps_ints() -> None:
+    crime = pd.DataFrame({"area": ["A", "B"], "crimes": [5, 2]})
+    stops = pd.DataFrame({"area": ["C", "B"], "stops": [1, 7]})
+    out = functions.merge_area_counts(crime, stops, "area")
+    assert out.to_dict("list") == {"area": ["A", "B", "C"], "crimes": [5, 2, 0], "stops": [0, 7, 1]}
+    assert pd.api.types.is_integer_dtype(out["crimes"])
+    assert pd.api.types.is_integer_dtype(out["stops"])
+
+
+def test_merge_area_counts_can_keep_gaps_as_nan() -> None:
+    crime = pd.DataFrame({"area": ["A"], "crimes": [5]})
+    stops = pd.DataFrame({"area": ["B"], "stops": [7]})
+    out = functions.merge_area_counts(crime, stops, "area", fill_value=None)
+    assert out["crimes"].isna().tolist() == [False, True]
+    assert out["stops"].isna().tolist() == [True, False]
+
+
+def test_merge_area_counts_empty_side() -> None:
+    crime = pd.DataFrame({"area": ["A"], "crimes": [5]})
+    stops = pd.DataFrame({"area": pd.Series([], dtype=object), "stops": pd.Series([], dtype="int64")})
+    out = functions.merge_area_counts(crime, stops, "area")
+    assert out.to_dict("list") == {"area": ["A"], "crimes": [5], "stops": [0]}
+
+
+def test_merge_area_counts_errors() -> None:
+    a = pd.DataFrame({"area": ["A", "A"], "x": [1, 2]})
+    b = pd.DataFrame({"area": ["A"], "y": [1]})
+    with pytest.raises(ValueError, match="repeated"):
+        functions.merge_area_counts(a, b, "area")
+    with pytest.raises(ValueError, match="share"):
+        functions.merge_area_counts(b, b, "area")
+    with pytest.raises(KeyError):
+        functions.merge_area_counts(b, b.rename(columns={"area": "zone", "y": "z"}), "area")
