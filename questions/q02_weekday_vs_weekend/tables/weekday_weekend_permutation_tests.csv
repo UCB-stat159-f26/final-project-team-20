@@ -1,0 +1,4 @@
+measure,weekday mean,weekend mean,weekend - weekday,% difference,permutation p-value
+All calls,173.9,154.8,-19.1,-11.0%,0.0001
+Calls from the public (no officer-initiated),128.9,121.9,-7.0,-5.4%,0.0001
+Reported crimes,29.1,25.7,-3.4,-11.5%,0.0001
