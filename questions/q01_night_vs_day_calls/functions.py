@@ -128,3 +128,93 @@ def label_time_of_day(
     else:
         is_night = (hours >= night_start) & (hours < night_end)
     return pd.Series(np.where(is_night, "night", "day"), index=hours.index)
+
+def night_share_by_type(
+    df: pd.DataFrame,
+    type_col: str = "call_type",
+    period_col: str = "period",
+    min_calls: int = 1000,
+) -> pd.DataFrame:
+    """Summarize what share of each call type happens at night.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        One row per call, with a call-type column and a period column
+        holding ``"night"`` or ``"day"`` (see :func:`label_time_of_day`).
+    type_col : str, default "call_type"
+        Column with the call type.
+    period_col : str, default "period"
+        Column with ``"night"`` / ``"day"`` labels.
+    min_calls : int, default 1000
+        Call types with fewer total calls are left out, because shares
+        based on few calls are unstable.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per call type, sorted from most to least nocturnal, with
+        columns ``total``, ``night``, ``day``, ``night_share`` (0-1) and
+        ``diff_from_overall``: that type's night share minus the night
+        share of all calls in ``df`` (before filtering by ``min_calls``).
+    """
+    counts = pd.crosstab(df[type_col], df[period_col])
+    for period in ("night", "day"):
+        if period not in counts.columns:
+            counts[period] = 0
+    counts = counts[["night", "day"]]
+    overall_share = counts["night"].sum() / counts.to_numpy().sum()
+
+    out = counts.assign(total=counts["night"] + counts["day"])
+    out = out[out["total"] >= min_calls].copy()
+    out["night_share"] = out["night"] / out["total"]
+    out["diff_from_overall"] = out["night_share"] - overall_share
+    out = out[["total", "night", "day", "night_share", "diff_from_overall"]]
+    out.columns.name = None
+    out.index.name = type_col
+    return out.sort_values("night_share", ascending=False)
+
+def night_share_by_type(
+    df: pd.DataFrame,
+    type_col: str = "call_type",
+    period_col: str = "period",
+    min_calls: int = 1000,
+) -> pd.DataFrame:
+    """Summarize what share of each call type happens at night.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        One row per call, with a call-type column and a period column
+        holding ``"night"`` or ``"day"`` (see :func:`label_time_of_day`).
+    type_col : str, default "call_type"
+        Column with the call type.
+    period_col : str, default "period"
+        Column with ``"night"`` / ``"day"`` labels.
+    min_calls : int, default 1000
+        Call types with fewer total calls are left out, because shares
+        based on few calls are unstable.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per call type, sorted from most to least nocturnal, with
+        columns ``total``, ``night``, ``day``, ``night_share`` (0-1) and
+        ``diff_from_overall``: that type's night share minus the night
+        share of all calls in ``df`` (before filtering by ``min_calls``).
+    """
+    counts = pd.crosstab(df[type_col], df[period_col])
+    for period in ("night", "day"):
+        if period not in counts.columns:
+            counts[period] = 0
+    counts = counts[["night", "day"]]
+    overall_share = counts["night"].sum() / counts.to_numpy().sum()
+
+    out = counts.assign(total=counts["night"] + counts["day"])
+    out = out[out["total"] >= min_calls].copy()
+    out["night_share"] = out["night"] / out["total"]
+    out["diff_from_overall"] = out["night_share"] - overall_share
+    out = out[["total", "night", "day", "night_share", "diff_from_overall"]]
+    out.columns.name = None
+    out.index.name = type_col
+    return out.sort_values("night_share", ascending=False)

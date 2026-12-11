@@ -65,3 +65,35 @@ def test_label_rejects_bad_hours_and_empty_window() -> None:
         functions.label_time_of_day([24])
     with pytest.raises(ValueError):
                 functions.label_time_of_day([1], night_start=5, night_end=5)
+
+# --- night_share_by_type -------------------------------------------------
+
+def _toy_calls() -> pd.DataFrame:
+    return pd.DataFrame({
+        "call_type": ["A"] * 4 + ["B"] * 4 + ["C"],
+        "period": ["night", "night", "night", "day",
+                   "day", "day", "day", "night",
+                   "night"],
+    })
+
+
+def test_night_share_values_and_sorting() -> None:
+    table = functions.night_share_by_type(_toy_calls(), min_calls=1)
+    assert list(table.index) == ["C", "A", "B"]
+    assert table.loc["A", "night_share"] == pytest.approx(0.75)
+    assert table.loc["B", "night_share"] == pytest.approx(0.25)
+    overall = 5 / 9
+    assert table.loc["A", "diff_from_overall"] == pytest.approx(0.75 - overall)
+
+
+def test_night_share_drops_small_types_but_keeps_overall_baseline() -> None:
+    table = functions.night_share_by_type(_toy_calls(), min_calls=2)
+    assert "C" not in table.index
+    assert table.loc["B", "diff_from_overall"] == pytest.approx(0.25 - 5 / 9)
+
+
+def test_night_share_handles_type_with_no_day_calls() -> None:
+    df = pd.DataFrame({"call_type": ["A", "A"], "period": ["night", "night"]})
+    table = functions.night_share_by_type(df, min_calls=1)
+    assert table.loc["A", "day"] == 0
+    assert table.loc["A", "night_share"] == 1.0
