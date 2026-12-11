@@ -8,8 +8,137 @@ name so the eight question folders do not shadow each other.
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
+import pandas as pd
+import pytest
+
 _PATH = Path(__file__).with_name("functions.py")
 _SPEC = spec_from_file_location(f"functions_{_PATH.parent.name}", _PATH)
 functions = module_from_spec(_SPEC)
 assert _SPEC is not None and _SPEC.loader is not None
 _SPEC.loader.exec_module(functions)
+
+# ---------------------------------------------------------------- load_raw
+
+STOPS_CSV = (
+    "\ufeffLEA_Record_ID,PersonNum,StopDate,StopTime,Latitude,Longitude,TypeOfStopDesc,\n"
+    "B1,1,01/01/2024,01:20,37.87,-122.28,Vehicular Stop,\n"
+    "B1,2,01/01/2024,01:20,37.87,-122.28,Vehicular Stop,\n"
+    "B2,1,05/26/2026,23:59,,,Pedestrian Stop,\n"
+)
+
+# 1704096000000 ms = 2024-01-01 08:00 UTC = 2024-01-01 00:00 in Berkeley (PST).
+# 1719792000000 ms = 2024-07-01 00:00 UTC = 2024-06-30 17:00 in Berkeley (PDT).
+CRIME_CSV = (
+    "Case_Number,Occurred_Datetime,Statute,Block_Address,ZIP_Code,lat,lon\n"
+    "2024-00000001,1704096000000,PC 242,1900 SHATTUCK AVE,94704,37.8726,-122.2685\n"
+    "2024-00000001,1704096000000,PC 459,1900 SHATTUCK AVE,94704,37.8726,-122.2685\n"
+    "2024-00000002,1719792000000,PC 484,,94704,-361,-361\n"
+)
+
+
+def _write(tmp_path, name, text):
+    path = tmp_path / name
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_load_raw_stops_parses_local_time_and_coordinates(tmp_path) -> None:
+    df = functions.load_raw(_write(tmp_path, "stops.csv", STOPS_CSV), "stops")
+    assert len(df) == 3
+    assert df["local_datetime"].tolist() == [
+        pd.Timestamp("2024-01-01 01:20"),
+        pd.Timestamp("2024-01-01 01:20"),
+        pd.Timestamp("2026-05-26 23:59"),
+    ]
+    assert df["lat"].iloc[0] == pytest.approx(37.87)
+    assert df["lon"].iloc[0] == pytest.approx(-122.28)
+    assert df["lat"].isna().tolist() == [False, False, True]
+    # The BOM is stripped and the blank trailing column is dropped.
+    assert "LEA_Record_ID" in df.columns
+    assert not any(col.startswith("Unnamed") for col in df.columns)
+    # Identifiers stay as text.
+    assert df["PersonNum"].tolist() == ["1", "2", "1"]
+
+
+def test_load_raw_crime_converts_utc_millis_to_local(tmp_path) -> None:
+    df = functions.load_raw(_write(tmp_path, "crime.csv", CRIME_CSV), "crime")
+    assert df["local_datetime"].tolist() == [
+        pd.Timestamp("2024-01-01 00:00"),
+        pd.Timestamp("2024-01-01 00:00"),
+        pd.Timestamp("2024-06-30 17:00"),  # daylight saving time: UTC-7
+    ]
+    assert df["local_datetime"].dt.tz is None
+    assert df["ZIP_Code"].tolist() == ["94704"] * 3
+
+
+def test_load_raw_crime_placeholder_coordinates_become_nan(tmp_path) -> None:
+    df = functions.load_raw(_write(tmp_path, "crime.csv", CRIME_CSV), "crime")
+    assert df["lat"].isna().tolist() == [False, False, True]
+    assert df["lon"].isna().tolist() == [False, False, True]
+
+
+def test_load_raw_rejects_unknown_kind(tmp_path) -> None:
+    with pytest.raises(ValueError, match="kind"):
+        functions.load_raw(_write(tmp_path, "x.csv", CRIME_CSV), "calls")
+
+
+def test_load_raw_missing_column_raises_key_error(tmp_path) -> None:
+    path = _write(tmp_path, "bad.csv", "Case_Number,lat,lon\n2024-1,37.8,-122.2\n")
+    with pytest.raises(KeyError, match="Occurred_Datetime"):
+        functions.load_raw(path, "crime")
+
+
+def test_load_raw_bad_stop_date_raises(tmp_path) -> None:
+    text = "LEA_Record_ID,StopDate,StopTime,Latitude,Longitude\nB1,2024-01-01,01:20,37.8,-122.2\n"
+    with pytest.raises(ValueError):
+        functions.load_raw(_write(tmp_path, "s.csv", text), "stops")
+
+
+def test_load_raw_empty_file_returns_empty_frame(tmp_path) -> None:
+    path = _write(tmp_path, "empty.csv", CRIME_CSV.splitlines()[0] + "\n")
+    df = functions.load_raw(path, "crime")
+    assert df.empty
+    assert {"local_datetime", "lat", "lon"} <= set(df.columns)
+
+
+# --------------------------------------------------------- filter_to_window
+
+def _times(values, tz=None):
+    times = pd.to_datetime(pd.Series(values))
+    return times.dt.tz_localize(tz) if tz else times
+
+
+def test_filter_to_window_end_date_is_inclusive() -> None:
+    df = pd.DataFrame({"t": _times(["2023-12-31 23:59", "2024-01-01 00:00",
+                                    "2024-01-02 23:59", "2024-01-03 00:00"])})
+    out = functions.filter_to_window(df, "t", "2024-01-01", "2024-01-02")
+    assert out.index.tolist() == [1, 2]
+
+
+def test_filter_to_window_converts_tz_aware_to_local() -> None:
+    # 2024-01-01 07:30 UTC is still 2023-12-31 in Berkeley; 08:30 UTC is 2024-01-01.
+    df = pd.DataFrame({"t": _times(["2024-01-01 07:30", "2024-01-01 08:30"], tz="UTC")})
+    out = functions.filter_to_window(df, "t", "2024-01-01", "2024-01-01")
+    assert out.index.tolist() == [1]
+
+
+def test_filter_to_window_drops_missing_times_and_keeps_input_intact() -> None:
+    df = pd.DataFrame({"t": _times(["2024-01-01", None]), "v": [1, 2]})
+    out = functions.filter_to_window(df, "t", "2024-01-01", "2024-12-31")
+    assert out["v"].tolist() == [1]
+    assert len(df) == 2
+
+
+def test_filter_to_window_empty_input() -> None:
+    df = pd.DataFrame({"t": pd.Series([], dtype="datetime64[ns]")})
+    assert functions.filter_to_window(df, "t", "2024-01-01", "2024-01-02").empty
+
+
+def test_filter_to_window_errors() -> None:
+    df = pd.DataFrame({"t": _times(["2024-01-01"]), "s": ["2024-01-01"]})
+    with pytest.raises(KeyError):
+        functions.filter_to_window(df, "missing", "2024-01-01", "2024-01-02")
+    with pytest.raises(TypeError):
+        functions.filter_to_window(df, "s", "2024-01-01", "2024-01-02")
+    with pytest.raises(ValueError):
+        functions.filter_to_window(df, "t", "2024-02-01", "2024-01-01")
