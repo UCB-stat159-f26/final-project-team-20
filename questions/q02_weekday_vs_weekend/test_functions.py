@@ -1,4 +1,4 @@
-"""Example test for this question's functions.
+"""Tests for q02_weekday_vs_weekend/functions.py.
 
 Pytest collects this file when you run ``pytest`` from the repository root.
 The loader below imports this folder's ``functions.py`` under a unique module
@@ -8,7 +8,9 @@ name so the eight question folders do not shadow each other.
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+import pytest
 
 _PATH = Path(__file__).with_name("functions.py")
 _SPEC = spec_from_file_location(f"functions_{_PATH.parent.name}", _PATH)
@@ -17,6 +19,15 @@ assert _SPEC is not None and _SPEC.loader is not None
 _SPEC.loader.exec_module(functions)
 
 
-def test_count_rows_matches_known_length() -> None:
-    frame = pd.DataFrame({"value": [1, 2, 3]})
-    assert functions.count_rows(frame) == 3
+# --- load_cases ----------------------------------------------------------
+
+def test_load_cases_keeps_one_row_per_case(tmp_path: Path) -> None:
+    csv = tmp_path / "cases.csv"
+    pd.DataFrame({
+        "Case_Number": ["A", "A", "B", "C"],
+        "Occurred_Datetime": ["2024/07/01 03:00:00+00"] * 3 + [None],
+        "Incident_Type": ["Robbery", "Robbery", "Vandalism", "Arson"],
+    }).to_csv(csv, index=False)
+    cases = functions.load_cases(csv)
+    assert sorted(cases["Case_Number"]) == ["A", "B"]  # duplicate and missing time dropped
+    assert cases["datetime"].dt.hour.iloc[0] == 20      # converted to Pacific
