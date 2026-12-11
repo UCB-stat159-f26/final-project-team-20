@@ -31,3 +31,20 @@ def test_load_cases_keeps_one_row_per_case(tmp_path: Path) -> None:
     cases = functions.load_cases(csv)
     assert sorted(cases["Case_Number"]) == ["A", "B"]  # duplicate and missing time dropped
     assert cases["datetime"].dt.hour.iloc[0] == 20      # converted to Pacific
+
+
+# --- add_day_type --------------------------------------------------------
+
+def test_add_day_type_labels_saturday_and_sunday_as_weekend() -> None:
+    # 2024-06-07 is a Friday.
+    days = pd.date_range("2024-06-07 12:00", periods=4, freq="D")
+    out = functions.add_day_type(pd.DataFrame({"datetime": days}))
+    assert out["day_of_week"].astype(str).tolist() == ["Fri", "Sat", "Sun", "Mon"]
+    assert out["day_type"].tolist() == ["weekday", "weekend", "weekend", "weekday"]
+    assert out["hour"].tolist() == [12] * 4
+
+
+def test_add_day_type_does_not_modify_input() -> None:
+    df = pd.DataFrame({"datetime": pd.to_datetime(["2024-06-08"])})
+    functions.add_day_type(df)
+    assert list(df.columns) == ["datetime"]

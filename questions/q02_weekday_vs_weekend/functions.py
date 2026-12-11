@@ -59,3 +59,37 @@ def load_cases(path: str | Path) -> pd.DataFrame:
     cases = cases.dropna(subset=["datetime"])
     cases = cases.drop_duplicates(subset="Case_Number", keep="first")
     return cases.reset_index(drop=True)
+
+def add_day_type(df: pd.DataFrame, dt_col: str = "datetime") -> pd.DataFrame:
+    """Add day-of-week, hour, and weekday/weekend columns.
+
+    Weekend means Saturday or Sunday in local time, midnight to midnight.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Table with a datetime column.
+    dt_col : str, default "datetime"
+        Name of the datetime column.
+
+    Returns
+    -------
+    pandas.DataFrame
+        A copy of ``df`` with new columns ``day_of_week`` (``"Mon"``...
+        ``"Sun"``, ordered categorical), ``hour`` (0-23), and
+        ``day_type`` (``"weekday"`` or ``"weekend"``).
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> df = pd.DataFrame({"datetime": pd.to_datetime(["2024-06-07 23:00", "2024-06-08 01:00"])})
+    >>> add_day_type(df)["day_type"].tolist()  # Friday night, then Saturday
+    ['weekday', 'weekend']
+    """
+    out = df.copy()
+    dow = out[dt_col].dt.dayofweek
+    out["day_of_week"] = pd.Categorical(dow.map(dict(enumerate(DAY_NAMES))),
+                                        categories=DAY_NAMES, ordered=True)
+    out["hour"] = out[dt_col].dt.hour
+    out["day_type"] = np.where(dow.isin(WEEKEND_DAYS), "weekend", "weekday")
+    return out
