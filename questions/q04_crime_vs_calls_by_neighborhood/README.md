@@ -6,6 +6,25 @@ Owner: Kassem Lim. Datasets: Crime Data, Calls for Service. Relate crime and cal
 
 Status: in progress
 
+## Running and testing
+
+From the repository root, with the `stat159-final` environment active:
+
+```bash
+# run analysis.ipynb, then this folder's tests
+make q04
+# this question's tests only
+pytest questions/q04_crime_vs_calls_by_neighborhood/
+# every question's tests (see the note below)
+pytest --import-mode=importlib
+```
+
+Plain `pytest` (and `make test`) from the repository root currently fails for everyone,
+on `main` as well, with "import file mismatch" errors: all eight question folders have a
+file called `test_functions.py` and pytest's default import mode cannot tell them apart.
+`pytest --import-mode=importlib` avoids this. A one-line `pytest.ini` fix is proposed in
+`questions/q03_crime_vs_stops/HANDOFF.md`.
+
 ## Data
 
 Raw files live in `data/raw/`, which is not committed. To recreate them, run
