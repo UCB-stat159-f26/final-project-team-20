@@ -144,3 +144,120 @@ def load_raw(path: str | Path, kind: str) -> pd.DataFrame:
     df["block_key"] = normalize_block_address(df["Block Address"])
     df["is_community"] = df["Source"].isin(COMMUNITY_SOURCES)
     return df
+
+
+def build_block_lookup(
+    points: pd.DataFrame,
+    block_col: str = "block_key",
+    area_col: str = "neighborhood",
+) -> pd.DataFrame:
+    """Find the neighborhood each block address belongs to, from located points.
+
+    The calls file has block addresses but no coordinates, while the crime
+    layer has both. For every block address this counts how many located
+    points fall in each neighborhood and keeps the most common one. Ties go to
+    the alphabetically first neighborhood. Rows with a missing block or
+    neighborhood are ignored.
+
+    Parameters
+    ----------
+    points : pandas.DataFrame
+        One row per located point (e.g. crime rows after
+        ``assign_neighborhood``).
+    block_col : str, default "block_key"
+        Normalized block address column.
+    area_col : str, default "neighborhood"
+        Neighborhood label column.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per block with columns ``block_col``, ``area_col``,
+        ``n_points`` (points at that block) and ``share`` (fraction of those
+        points in the chosen neighborhood; below 1 for blocks that straddle a
+        boundary). Sorted by block.
+
+    Raises
+    ------
+    KeyError
+        If ``block_col`` or ``area_col`` is missing.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> pts = pd.DataFrame({"block_key": ["1 MAIN ST", "1 MAIN ST", "1 MAIN ST", "2 OAK ST"],
+    ...                     "neighborhood": ["B", "A", "B", None]})
+    >>> build_block_lookup(pts)
+       block_key neighborhood  n_points     share
+    0  1 MAIN ST            B         3  0.666667
+    """
+    for col in (block_col, area_col):
+        if col not in points.columns:
+            raise KeyError(f"column {col!r} not found")
+    usable = points.dropna(subset=[block_col, area_col])
+    tally = usable.groupby([block_col, area_col]).size().rename("n").reset_index()
+    tally["n_points"] = tally.groupby(block_col)["n"].transform("sum")
+    best = (
+        tally.sort_values([block_col, "n", area_col], ascending=[True, False, True])
+        .drop_duplicates(block_col)
+        .assign(share=lambda t: t["n"] / t["n_points"])
+    )
+    return best[[block_col, area_col, "n_points", "share"]].reset_index(drop=True)
+
+
+def assign_by_block(
+    df: pd.DataFrame,
+    lookup: pd.DataFrame,
+    block_col: str = "block_key",
+    area_col: str = "neighborhood",
+) -> pd.DataFrame:
+    """Give each record the neighborhood of its block address.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Records with a normalized block address column (e.g. calls). It is
+        not modified.
+    lookup : pandas.DataFrame
+        Output of ``build_block_lookup``: one row per block with
+        ``block_col`` and ``area_col``.
+    block_col : str, default "block_key"
+        Block column present in both tables.
+    area_col : str, default "neighborhood"
+        Neighborhood column to copy from ``lookup``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        A copy of ``df`` (same index and order) with ``area_col`` added; NaN
+        where the block is missing or not in ``lookup``.
+
+    Raises
+    ------
+    KeyError
+        If a needed column is missing, or ``df`` already has ``area_col``.
+    ValueError
+        If ``lookup`` lists a block more than once.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> lookup = pd.DataFrame({"block_key": ["1 MAIN ST"], "neighborhood": ["B"]})
+    >>> calls = pd.DataFrame({"block_key": ["1 MAIN ST", "9 ELM ST", None]})
+    >>> assign_by_block(calls, lookup)["neighborhood"].tolist()
+    ['B', nan, nan]
+    """
+    if block_col not in df.columns:
+        raise KeyError(f"column {block_col!r} not found in df")
+    if area_col in df.columns:
+        raise KeyError(f"df already has a {area_col!r} column")
+    for col in (block_col, area_col):
+        if col not in lookup.columns:
+            raise KeyError(f"column {col!r} not found in lookup")
+    if lookup[block_col].duplicated().any():
+        raise ValueError("lookup lists a block more than once")
+
+    mapping = pd.Series(lookup[area_col].to_numpy(dtype=object), index=lookup[block_col])
+    out = df.copy()
+    out[area_col] = out[block_col].map(mapping).astype(object)
+    return out

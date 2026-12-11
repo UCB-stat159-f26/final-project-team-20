@@ -108,3 +108,46 @@ def test_load_raw_errors(tmp_path) -> None:
     bad = CALLS_CSV.replace("2024-01-01 00:30:00-08:00", "not a date")
     with pytest.raises(ValueError):
         functions.load_raw(_write(tmp_path, "c3.csv", bad), "calls")
+
+
+# ------------------------------------------------- build_block_lookup / assign_by_block
+
+def test_build_block_lookup_majority_share_and_ties() -> None:
+    pts = pd.DataFrame({
+        "block_key": ["1 MAIN ST"] * 3 + ["2 OAK ST"] * 2 + ["3 ELM ST", None],
+        "neighborhood": ["B", "A", "B", "Z", "C", None, "A"],
+    })
+    out = functions.build_block_lookup(pts)
+    assert out["block_key"].tolist() == ["1 MAIN ST", "2 OAK ST"]  # 3 ELM ST has no located point
+    assert out["neighborhood"].tolist() == ["B", "C"]  # tie at 2 OAK ST -> alphabetical
+    assert out["n_points"].tolist() == [3, 2]
+    assert out["share"].tolist() == pytest.approx([2 / 3, 0.5])
+
+
+def test_build_block_lookup_empty_and_missing_column() -> None:
+    empty = pd.DataFrame({"block_key": pd.Series([], dtype=object), "neighborhood": pd.Series([], dtype=object)})
+    assert functions.build_block_lookup(empty).empty
+    with pytest.raises(KeyError):
+        functions.build_block_lookup(pd.DataFrame({"block_key": ["1 MAIN ST"]}))
+
+
+def test_assign_by_block_matches_and_misses() -> None:
+    lookup = pd.DataFrame({"block_key": ["1 MAIN ST", "2 OAK ST"], "neighborhood": ["B", "C"]})
+    calls = pd.DataFrame({"block_key": ["2 OAK ST", "9 ELM ST", None, "1 MAIN ST"]}, index=[7, 8, 9, 10])
+    out = functions.assign_by_block(calls, lookup)
+    assert out.index.tolist() == [7, 8, 9, 10]
+    assert out.loc[7, "neighborhood"] == "C"
+    assert out.loc[10, "neighborhood"] == "B"
+    assert out["neighborhood"].isna().tolist() == [False, True, True, False]
+    assert "neighborhood" not in calls.columns
+
+
+def test_assign_by_block_errors() -> None:
+    lookup = pd.DataFrame({"block_key": ["1 MAIN ST", "1 MAIN ST"], "neighborhood": ["B", "C"]})
+    calls = pd.DataFrame({"block_key": ["1 MAIN ST"]})
+    with pytest.raises(ValueError, match="more than once"):
+        functions.assign_by_block(calls, lookup)
+    with pytest.raises(KeyError):
+        functions.assign_by_block(pd.DataFrame({"x": [1]}), lookup.iloc[:1])
+    with pytest.raises(KeyError):
+        functions.assign_by_block(calls.assign(neighborhood="A"), lookup.iloc[:1])
