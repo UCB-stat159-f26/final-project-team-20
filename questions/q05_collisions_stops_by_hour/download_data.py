@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from io import BytesIO
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,11 +24,11 @@ SOURCES = {
         "geometry": True,
     },
     "stops": {
-        "url": f"{BASE}/Berkeley_PD_Stop_Data_October_2020_Current/FeatureServer/0",
-        "item_id": "7669ae27b0654792afd20c67c0e0952f",
-        "fields": "ObjectId,LEA_RecordID,PersonNum,DateTimeSortable,DateTimeOfStop,City,TypeOfStop,PrimaryReasonForStop,Latitude,Longitude",
+        "url": "https://www.arcgis.com/sharing/rest/content/items/35cc0ccb17ba400b93cba5db5a37b140/data",
+        "item_id": "35cc0ccb17ba400b93cba5db5a37b140",
+        "fields": "LEA_RecordID,PersonNum,DateTimeSortable,DateTimeOfStop,City,TypeOfStop,PrimaryReasonForStop,Latitude,Longitude",
         "where": "DateTimeSortable >= 20210101000000 AND DateTimeSortable < 20230101000000",
-        "geometry": False,
+        "format": "CSV",
     },
 }
 
@@ -86,8 +87,17 @@ def main():
     destination.mkdir(exist_ok=True)
     manifest = {"hub": HUB + "/search", "retrieved_utc": datetime.now(timezone.utc).isoformat(),
                 "window": "2021-01-01 <= local date < 2023-01-01", "sources": {}}
+    manifest["catalog_group"] = "871752e5363e4daaa254752b581a5ee5"
     for name, source in SOURCES.items():
-        frame, count = fetch_records(source)
+        if name == "stops":
+            response = requests.get(source["url"], timeout=120)
+            response.raise_for_status()
+            raw = pd.read_csv(BytesIO(response.content), usecols=source["fields"].split(","))
+            stamp = pd.to_numeric(raw["DateTimeSortable"], errors="coerce")
+            frame = raw.loc[stamp.ge(20210101000000) & stamp.lt(20230101000000)]
+            count = len(frame)
+        else:
+            frame, count = fetch_records(source)
         path = destination / f"{name}_2021_2022.csv.gz"
         frame.to_csv(path, index=False, compression={"method": "gzip", "mtime": 0})
         manifest["sources"][name] = {

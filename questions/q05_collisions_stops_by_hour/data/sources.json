@@ -1,6 +1,6 @@
 {
   "hub": "https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/search",
-  "retrieved_utc": "2026-12-11T22:39:49.217883+00:00",
+  "retrieved_utc": "2026-12-11T22:43:20.029339+00:00",
   "window": "2021-01-01 <= local date < 2023-01-01",
   "sources": {
     "collisions": {
@@ -14,14 +14,15 @@
       "sha256": "68237b92b03406f8b8c38c3be026661694257b9f4151e4970844a7a30ee0f2ad"
     },
     "stops": {
-      "url": "https://services7.arcgis.com/vIHhVXjE1ToSg0Fz/ArcGIS/rest/services/Berkeley_PD_Stop_Data_October_2020_Current/FeatureServer/0",
-      "item_id": "7669ae27b0654792afd20c67c0e0952f",
-      "fields": "ObjectId,LEA_RecordID,PersonNum,DateTimeSortable,DateTimeOfStop,City,TypeOfStop,PrimaryReasonForStop,Latitude,Longitude",
+      "url": "https://www.arcgis.com/sharing/rest/content/items/35cc0ccb17ba400b93cba5db5a37b140/data",
+      "item_id": "35cc0ccb17ba400b93cba5db5a37b140",
+      "fields": "LEA_RecordID,PersonNum,DateTimeSortable,DateTimeOfStop,City,TypeOfStop,PrimaryReasonForStop,Latitude,Longitude",
       "where": "DateTimeSortable >= 20210101000000 AND DateTimeSortable < 20230101000000",
-      "geometry": false,
-      "rows": 10655,
+      "format": "CSV",
+      "rows": 10662,
       "file": "stops_2021_2022.csv.gz",
-      "sha256": "ab2d749d617fbdec4e7f94a545635a118179b5164c404d65b995830ed4c3b49a"
+      "sha256": "ce2fb90f1619c9eba684ffc0cf7ca3555ec9150cf0004b74391b65497c60b314"
     }
-  }
+  },
+  "catalog_group": "871752e5363e4daaa254752b581a5ee5"
 }
