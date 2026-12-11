@@ -1,0 +1,45 @@
+STAT 159 final project: how our group used AI companions
+
+Each member adds their own section. Teammate sections go below.
+
+LUKAS
+
+TOOLS USED
+
+I used Claude in chat (claude.ai) and Cursor's coding agent.
+
+In Claude I planned the project, interpreted the assignment, broke the work into phases, and wrote the prompts I gave to Cursor. It drafted my contributions and reflection, and I edited that draft. I also used it when I reviewed results.
+
+WHAT THE AI GENERATED
+
+- Folder structure, README stubs, the per-question layout, Makefile, environment.yml (env name stat159-final), and pytest.ini.
+- audit/00_data_audit.ipynb and audit/audit_summary.md.
+- functions.py and test_functions.py for Q7 and Q8.
+- Both analysis.ipynb notebooks, their figures and tables, and the first drafts of both narrative.md files.
+
+WHAT I DID
+
+With my team I set the question scope, chose the Calls for Service, Cases, and Collision files, and confirmed January 2021 through June 2026. I confirmed that Q7 counts distinct case numbers, not arrests and not statute rows. I decided which results to report, ran the code, rewrote both narratives, and wrote the final contributions and reflections.
+
+HOW I CHECKED IT
+
+In the window, the Q8 notebook reports 3 of 336,730 calls and 12 of 4,577 collisions with no street.
+
+The first committed rule turned bare "MLK" into "MARTIN LUTHER KING JR" with no WAY and split those collisions off the real street. My reflection says that hid 60 collisions. I had it mapped to "MARTIN LUTHER KING JR WAY", added a test, and kept King Street separate (commit fbb74f3). After the re-run, that street has 366 collision mentions.
+
+The Q7 narrative says a surviving correlation is not a cause. The Q8 narrative says the counts are not adjusted for street length or traffic.
+
+WHAT I CHANGED OR REJECTED
+
+- The audit rejects latitude 37.85. It would flag South Berkeley crossings such as Adeline and Harmon. The cutoff used is 37.83.
+- The Q8 notebook does not send collision Date through to_pacific_month. A naive midnight would fall on the previous Pacific day.
+- The normalizer keeps BERKELEY WAY and will not split a stem shorter than five letters, so HEARST and OXFORD stay intact. Tests check Hearst, Berkeley Way, and King Street.
+- The Q7 findings were committed as TODO. I replaced them with the Spearman results.
+
+LIMITS
+
+A shorter street rule mishandles those names. That broken draft was never its own commit.
+
+Every question folder has test_functions.py, and pytest.ini sets no import mode, so collecting the whole questions folder fails. I hit that.
+
+TEAMMATE SECTIONS GO BELOW
