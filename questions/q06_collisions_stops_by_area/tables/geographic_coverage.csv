@@ -1,0 +1,5 @@
+status,collisions,collisions_pct,traffic_stops,traffic_stops_pct
+assigned,1645,97.85841760856633,5472,98.0293801504837
+missing_coordinates,0,0.0,0,0.0
+outside_beats,34,2.022605591909578,110,1.9706198495163023
+multiple_beats,2,0.1189767995240928,0,0.0
