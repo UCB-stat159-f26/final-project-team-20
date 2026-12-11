@@ -203,3 +203,65 @@ def share_by_day_type(
     out = out[out["total"] >= min_count]
     out.index.name = type_col
     return out.sort_values("weekend_minus_weekday", ascending=False)
+
+def permutation_test_mean_diff(
+    values: pd.Series | np.ndarray,
+    labels: pd.Series | np.ndarray,
+    group_a: str = "weekend",
+    group_b: str = "weekday",
+    n_permutations: int = 10_000,
+    seed: int | None = None,
+) -> dict:
+    """Two-sided permutation test for a difference in group means.
+
+    The test shuffles the group labels many times and asks how often a
+    shuffled difference is at least as large (in absolute value) as the
+    real one. It makes no normality assumption.
+
+    Parameters
+    ----------
+    values : array-like of float
+        Outcome for each unit (e.g. number of calls on each day).
+    labels : array-like of str
+        Group label for each unit, same length as ``values``.
+    group_a, group_b : str
+        The two labels to compare; the difference is ``mean(a) - mean(b)``.
+    n_permutations : int, default 10000
+        Number of label shuffles.
+    seed : int, optional
+        Random seed, for reproducible p-values.
+
+    Returns
+    -------
+    dict
+        ``mean_a``, ``mean_b``, ``observed_diff`` and ``p_value``. The
+        p-value uses the (count + 1) / (n + 1) correction so it is never 0.
+
+    Raises
+    ------
+    ValueError
+        If either group is empty or the inputs differ in length.
+    """
+    values = np.asarray(values, dtype=float)
+    labels = np.asarray(labels)
+    if len(values) != len(labels):
+        raise ValueError("values and labels must have the same length")
+    keep = np.isin(labels, [group_a, group_b])
+    values, is_a = values[keep], labels[keep] == group_a
+    if is_a.sum() == 0 or (~is_a).sum() == 0:
+        raise ValueError("both groups need at least one value")
+
+    observed = values[is_a].mean() - values[~is_a].mean()
+    rng = np.random.default_rng(seed)
+    n_a = int(is_a.sum())
+    diffs = np.empty(n_permutations)
+    for i in range(n_permutations):
+        shuffled = rng.permutation(values)
+        diffs[i] = shuffled[:n_a].mean() - shuffled[n_a:].mean()
+    p_value = (np.sum(np.abs(diffs) >= abs(observed)) + 1) / (n_permutations + 1)
+    return {
+        "mean_a": float(values[is_a].mean()),
+        "mean_b": float(values[~is_a].mean()),
+        "observed_diff": float(observed),
+        "p_value": float(p_value),
+    }

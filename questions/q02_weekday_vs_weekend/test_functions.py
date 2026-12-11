@@ -86,3 +86,26 @@ def test_share_by_day_type_compares_within_group_shares() -> None:
     assert out.loc["A", "weekend_share"] == pytest.approx(0.25)
     assert list(out.index) == ["B", "A"]  # B leans weekend
     assert out["weekday_share"].sum() == pytest.approx(1.0)
+
+# --- permutation_test_mean_diff ------------------------------------------
+
+def test_permutation_detects_clear_difference_and_is_reproducible() -> None:
+    values = [10, 11, 12, 10, 11, 1, 2, 1, 2, 1]
+    labels = ["weekend"] * 5 + ["weekday"] * 5
+    first = functions.permutation_test_mean_diff(values, labels, n_permutations=2000, seed=159)
+    second = functions.permutation_test_mean_diff(values, labels, n_permutations=2000, seed=159)
+    assert first == second
+    assert first["observed_diff"] == pytest.approx(10.8 - 1.4)
+    assert first["p_value"] < 0.01
+
+
+def test_permutation_gives_large_p_value_when_groups_match() -> None:
+    values = np.tile([1.0, 2.0, 3.0], 10)
+    labels = np.repeat(["weekend", "weekday"], 15)
+    result = functions.permutation_test_mean_diff(values, labels, n_permutations=2000, seed=1)
+    assert result["p_value"] > 0.5
+
+
+def test_permutation_rejects_missing_group() -> None:
+    with pytest.raises(ValueError):
+        functions.permutation_test_mean_diff([1, 2], ["weekday", "weekday"], seed=0)
