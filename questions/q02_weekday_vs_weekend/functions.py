@@ -87,9 +87,40 @@ def add_day_type(df: pd.DataFrame, dt_col: str = "datetime") -> pd.DataFrame:
     ['weekday', 'weekend']
     """
     out = df.copy()
-    dow = out[dt_col].dt.dayofweek
+    dow = out[dt_col].dt.day_of_week
     out["day_of_week"] = pd.Categorical(dow.map(dict(enumerate(DAY_NAMES))),
                                         categories=DAY_NAMES, ordered=True)
     out["hour"] = out[dt_col].dt.hour
     out["day_type"] = np.where(dow.isin(WEEKEND_DAYS), "weekend", "weekday")
     return out
+
+def daily_counts(
+    df: pd.DataFrame,
+    start: str,
+    end: str,
+    dt_col: str = "datetime",
+) -> pd.DataFrame:
+    """Count records per calendar day, including days with zero records.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        One row per record (call or case), with a datetime column.
+    start, end : str
+        First and last dates to include, e.g. ``"2021-01-01"`` and
+        ``"2025-12-31"`` (both inclusive, local dates).
+    dt_col : str, default "datetime"
+        Name of the datetime column.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per date from ``start`` to ``end``, with columns ``date``,
+        ``count``, ``day_of_week`` and ``day_type``.
+    """
+    dates = df[dt_col].dt.tz_localize(None).dt.normalize() if df[dt_col].dt.tz is not None \
+        else df[dt_col].dt.normalize()
+    all_days = pd.date_range(start, end, freq="D")
+    counts = dates.value_counts().reindex(all_days, fill_value=0)
+    out = pd.DataFrame({"date": all_days, "count": counts.to_numpy()})
+    return add_day_type(out, dt_col="date").drop(columns="hour")

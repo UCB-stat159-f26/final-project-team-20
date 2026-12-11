@@ -48,3 +48,12 @@ def test_add_day_type_does_not_modify_input() -> None:
     df = pd.DataFrame({"datetime": pd.to_datetime(["2024-06-08"])})
     functions.add_day_type(df)
     assert list(df.columns) == ["datetime"]
+
+# --- daily_counts --------------------------------------------------------
+
+def test_daily_counts_includes_zero_days_and_uses_local_dates() -> None:
+    times = pd.Series(pd.to_datetime(["2024-06-07 23:30", "2024-06-07 08:00", "2024-06-09 01:00"]))
+    times = times.dt.tz_localize("America/Los_Angeles")
+    out = functions.daily_counts(pd.DataFrame({"datetime": times}), "2024-06-07", "2024-06-10")
+    assert out["count"].tolist() == [2, 0, 1, 0]
+    assert out["day_type"].tolist() == ["weekday", "weekend", "weekend", "weekday"]
