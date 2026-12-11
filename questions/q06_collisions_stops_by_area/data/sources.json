@@ -1,0 +1,15 @@
+{
+  "hub": "https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/search",
+  "catalog_group": "871752e5363e4daaa254752b581a5ee5",
+  "item_id": "7b1491d61e424674972f98c582afc374",
+  "url": "https://services7.arcgis.com/vIHhVXjE1ToSg0Fz/arcgis/rest/services/Balanced_Beats_V2/FeatureServer/0/query",
+  "parameters": {
+    "f": "geojson",
+    "where": "1=1",
+    "outFields": "*",
+    "outSR": 4326
+  },
+  "features": 14,
+  "retrieved_utc": "2026-12-11T22:45:00.766979+00:00",
+  "sha256": "218955fca01422a50d7c0edebb2ae6728c1c9abc3869011616df301b10adaf96"
+}
