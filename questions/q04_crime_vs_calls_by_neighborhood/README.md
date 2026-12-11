@@ -4,7 +4,7 @@ Does the relationship between reported crime and police calls vary across neighb
 
 Owner: Kassem Lim. Datasets: Crime Data, Calls for Service. Relate crime and calls within neighborhoods and compare that relationship across areas.
 
-Status: in progress
+Status: analysis complete; see `analysis.ipynb` and `narrative.md`
 
 ## Running and testing
 
@@ -61,11 +61,14 @@ column. Despite its title, the calls file starts on 2021-01-01.
 - **Calls have no coordinates.** The calls CSV has only `Block Address` and `ZIP Code`.
   (BPD's calls layer with coordinates, "Calls For Service Complete Public", rejects every
   query.) Each call is therefore given the neighborhood that most crime points at the same
-  block address fall in. Block addresses are compared after upper-casing, collapsing spaces
-  and putting the two streets of an intersection in alphabetical order. During inspection,
-  95.9% of 2024-or-later calls had a block address that also appears in the crime layer;
-  the rest are counted as unassigned. 224 of 3,603 crime blocks have points in more than one
-  neighborhood (mostly boundary streets); they take the majority neighborhood.
+  block address fall in (the lookup uses every located crime point from 2024 on). Block
+  addresses are compared after upper-casing, collapsing spaces, dropping a trailing
+  ", BERKELEY" and putting the two streets of an intersection in alphabetical order. The
+  notebook places **97.7% of community-generated calls (104,726 of 107,164) and 97.5% of all
+  calls (141,278 of 144,913)** in the window; the rest are at block addresses with no
+  located crime point and are counted as unassigned (`tables/coverage.csv`). Of the 2,439
+  block addresses in the lookup, 194 have crime points in more than one neighborhood (mostly
+  boundary streets); they take the majority neighborhood.
 - **Crime locations.** The hub's crime CSV has no coordinates, so locations come from the
   BPD `cases_latlon` layer, which holds the same records plus `lat`/`lon`. Cross-check: of
   the 38,774 distinct (case number, statute) pairs dated 2024 or later in the hub CSV,
@@ -77,8 +80,10 @@ column. Despite its title, the calls file starts on 2021-01-01.
   all 24 neighborhoods (e.g. parts of the Marina and a few boundary blocks). They are
   counted and reported as unassigned.
 - **Small denominators.** Neighborhoods with very few crimes give unstable call-to-crime
-  ratios, so ratios are only reported for areas above a minimum crime count (set in the
-  notebook); smaller areas are flagged rather than ranked.
+  ratios, so a ratio is reported only for neighborhoods with at least 100 crime cases in the
+  window (`MIN_CRIMES` in the notebook). At 100 cases, Poisson noise in the crime count alone
+  is about 10% of the ratio. Only Cragmont (95 cases) falls below this and is flagged rather
+  than ranked.
 - **UC Berkeley campus.** The campus is patrolled mainly by UCPD, whose calls and incidents
   are not in BPD data, so BPD counts for the "University of California Berkeley"
   neighborhood understate police activity there.
