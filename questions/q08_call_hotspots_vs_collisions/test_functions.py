@@ -43,6 +43,30 @@ def test_normalize_street_aliases_and_real_names() -> None:
     )
 
 
+def test_bare_mlk_maps_to_martin_luther_king_jr_way() -> None:
+    # Collision intersections often say "MLK" with no "Jr Way".
+    # One call row is the block "1700 MARTIN LUTHER KING JR" with no type.
+    raw_variants = [
+        "MLK & Vine Street",
+        "Ashby Avenue & MLK",
+        "Adeline Street & MLK",
+        "MLK & University Avenue",
+        "1700 MARTIN LUTHER KING JR",
+        "MLK",
+    ]
+    for text in raw_variants:
+        parts = functions.normalize_street(text).split(" & ")
+        assert "MARTIN LUTHER KING JR WAY" in parts
+        assert "MARTIN LUTHER KING JR" not in parts
+    assert functions.normalize_street("MLK & Vine Street") == (
+        "MARTIN LUTHER KING JR WAY & VINE STREET"
+    )
+    # King Street is a different road and must not inherit the Way alias.
+    assert functions.normalize_street("Ashby Avenue & King Street") == (
+        "ASHBY AVENUE & KING STREET"
+    )
+
+
 def test_normalize_street_empty_and_unknown() -> None:
     assert functions.normalize_street(None) is None
     assert functions.normalize_street("") is None

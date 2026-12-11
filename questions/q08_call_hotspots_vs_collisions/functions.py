@@ -138,7 +138,14 @@ def _clean_piece(piece: str) -> str | None:
     joined = " ".join(tokens)
     joined = re.sub(r"\bMARTIN LUTHER KING\b", "MLK", joined)
     joined = re.sub(r"\bMLK JR\b", "MARTIN LUTHER KING JR", joined)
+    # A bare "MLK", as in "Ashby Avenue & MLK", has no street type. In these
+    # files that name is Martin Luther King Jr Way. "King Street" never
+    # matches MLK, so it stays a different street.
     joined = re.sub(r"\bMLK\b", "MARTIN LUTHER KING JR", joined)
+    joined = re.sub(r"\bMARTIN LUTHER KING JR STREET\b", "MARTIN LUTHER KING JR WAY", joined)
+    joined = re.sub(r"\bMARTIN LUTHER KING JR WAY WAY\b", "MARTIN LUTHER KING JR WAY", joined)
+    joined = re.sub(r"\bMARTIN LUTHER KING JR KING WAY\b", "MARTIN LUTHER KING JR WAY", joined)
+    joined = re.sub(r"\bMARTIN LUTHER KING JR\b(?!\s+WAY\b)", "MARTIN LUTHER KING JR WAY", joined)
     joined = re.sub(r"\bEL CAMINO REAL ROAD\b", "EL CAMINO REAL", joined)
     words = [word for word in joined.split() if not (word.isdigit() and len(word) >= 4)]
     joined = " ".join(words).strip()
@@ -160,8 +167,9 @@ def normalize_street(text: object) -> str | None:
     ``1700 UNIVERSITY AVE`` becomes the single name ``UNIVERSITY AVENUE``.
 
     Directional prefixes are expanded (``N`` to ``NORTH``, ``W`` to ``WEST``)
-    and kept, because they are part of street names. ``MLK JR WAY`` and
-    ``MARTIN LUTHER KING JR WAY`` are the same street. A trailing city after
+    and kept, because they are part of street names. ``MLK JR WAY``, bare
+    ``MLK``, and ``MARTIN LUTHER KING JR`` with no street type are all
+    ``MARTIN LUTHER KING JR WAY``. ``King Street`` is left unchanged. A trailing city after
     a comma (``, BERKELEY``) is removed. The word BERKELEY inside
     ``BERKELEY WAY`` is kept.
 
