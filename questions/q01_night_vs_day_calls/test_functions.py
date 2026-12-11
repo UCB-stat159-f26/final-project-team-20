@@ -47,3 +47,21 @@ def test_load_calls_cleans_types_and_drops_missing_times(tmp_path: Path) -> None
     assert len(calls) == 1
     assert calls.loc[0, "call_type"] == "415 - Disturbance"
     assert calls.loc[0, "datetime"].hour == 20
+
+# --- label_time_of_day ---------------------------------------------------
+
+def test_label_boundaries_with_default_window() -> None:
+    labels = functions.label_time_of_day([0, 3, 4, 19, 20, 23]).tolist()
+    assert labels == ["night", "night", "day", "day", "night", "night"]
+
+
+def test_label_window_that_does_not_wrap_midnight() -> None:
+    labels = functions.label_time_of_day([1, 2, 5, 6], night_start=2, night_end=6).tolist()
+    assert labels == ["day", "night", "night", "day"]
+
+
+def test_label_rejects_bad_hours_and_empty_window() -> None:
+    with pytest.raises(ValueError):
+        functions.label_time_of_day([24])
+    with pytest.raises(ValueError):
+                functions.label_time_of_day([1], night_start=5, night_end=5)

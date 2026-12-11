@@ -82,3 +82,49 @@ def load_calls(path: str | Path) -> pd.DataFrame:
         calls["Call_Type"].astype(str).str.replace(r"^CFS\s+", "", regex=True).str.strip()
     )
     return calls
+
+def label_time_of_day(
+    hours: pd.Series | np.ndarray | list,
+    night_start: int = NIGHT_START_HOUR,
+    night_end: int = NIGHT_END_HOUR,
+) -> pd.Series:
+    """Label each hour of the day as ``"night"`` or ``"day"``.
+
+    Night is the window from ``night_start`` up to, but not including,
+    ``night_end``, wrapping past midnight when ``night_start > night_end``
+    (the default 20 to 4 means 8:00pm-3:59am).
+
+    Parameters
+    ----------
+    hours : array-like of int
+        Hours of the day, each from 0 to 23.
+    night_start : int, default 20
+        First hour counted as night.
+    night_end : int, default 4
+        First hour counted as day again.
+
+    Returns
+    -------
+    pandas.Series
+        Strings ``"night"`` or ``"day"``, one per input hour.
+
+    Raises
+    ------
+    ValueError
+        If any hour is outside 0-23, or ``night_start == night_end``.
+
+    Examples
+    --------
+    >>> label_time_of_day([19, 20, 3, 4]).tolist()
+    ['day', 'night', 'night', 'day']
+    """
+    hours = pd.Series(hours, dtype="int64") if not isinstance(hours, pd.Series) else hours
+    if ((hours < 0) | (hours > 23)).any():
+        raise ValueError("hours must be between 0 and 23")
+    if night_start == night_end:
+        raise ValueError("night_start and night_end must differ")
+    if night_start > night_end:  # window wraps past midnight
+        is_night = (hours >= night_start) | (hours < night_end)
+    else:
+        is_night = (hours >= night_start) & (hours < night_end)
+    return pd.Series(np.where(is_night, "night", "day"), index=hours.index)
