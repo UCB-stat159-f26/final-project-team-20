@@ -57,3 +57,19 @@ def test_daily_counts_includes_zero_days_and_uses_local_dates() -> None:
     out = functions.daily_counts(pd.DataFrame({"datetime": times}), "2024-06-07", "2024-06-10")
     assert out["count"].tolist() == [2, 0, 1, 0]
     assert out["day_type"].tolist() == ["weekday", "weekend", "weekend", "weekday"]
+
+# --- hourly_rate_by_day_type ---------------------------------------------
+
+def test_hourly_rate_divides_by_number_of_each_day_type() -> None:
+    # Window Fri 2024-06-07 to Mon 2024-06-10: 2 weekdays, 2 weekend days.
+    times = pd.to_datetime([
+        "2024-06-07 10:00", "2024-06-10 10:00",   # two weekday calls at 10am
+        "2024-06-08 22:00",                        # one weekend call at 10pm
+        "2024-06-11 10:00",                        # outside window, ignored
+    ])
+    out = functions.hourly_rate_by_day_type(pd.DataFrame({"datetime": times}),
+                                            "2024-06-07", "2024-06-10")
+    assert list(out.index) == list(range(24))
+    assert out.loc[10, "weekday"] == pytest.approx(1.0)
+    assert out.loc[22, "weekend"] == pytest.approx(0.5)
+    assert out["weekend"].sum() == pytest.approx(0.5)

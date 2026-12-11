@@ -124,3 +124,44 @@ def daily_counts(
     counts = dates.value_counts().reindex(all_days, fill_value=0)
     out = pd.DataFrame({"date": all_days, "count": counts.to_numpy()})
     return add_day_type(out, dt_col="date").drop(columns="hour")
+
+def hourly_rate_by_day_type(
+    df: pd.DataFrame,
+    start: str,
+    end: str,
+    dt_col: str = "datetime",
+) -> pd.DataFrame:
+    """Average number of records per hour, separately for weekdays and weekends.
+
+    Dividing by the number of weekdays or weekend days in the window puts the
+    two on the same scale (there are about 2.5 times as many weekdays).
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        One row per record, with a datetime column.
+    start, end : str
+        First and last local dates to include (inclusive).
+    dt_col : str, default "datetime"
+        Name of the datetime column.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Index is hour 0-23, columns ``weekday`` and ``weekend``; each value
+        is the average count in that hour on one such day.
+    """
+    local = df[dt_col].dt.tz_localize(None) if df[dt_col].dt.tz is not None else df[dt_col]
+    in_window = (local >= pd.Timestamp(start)) & (local < pd.Timestamp(end) + pd.Timedelta(days=1))
+    labelled = add_day_type(df.loc[in_window], dt_col=dt_col)
+    counts = pd.crosstab(labelled["hour"], labelled["day_type"])
+    counts = counts.reindex(index=range(24), columns=["weekday", "weekend"], fill_value=0)
+
+    all_days = pd.date_range(start, end, freq="D")
+    n_weekend = int(all_days.day_of_week.isin(WEEKEND_DAYS).sum())
+    n_days = {"weekday": len(all_days) - n_weekend, "weekend": n_weekend}
+    rates = counts.astype(float)
+    for col in rates.columns:
+        rates[col] = rates[col] / n_days[col] if n_days[col] else np.nan
+    rates.columns.name = None
+    return rates
