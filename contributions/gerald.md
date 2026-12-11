@@ -12,5 +12,4 @@
 - Started the shared `ai-documentation.txt`.
 
 ## Personal reflections
-
-TODO (Gerald: write 3-5 sentences in your own words. For example: what you learned about the data or about git workflows, what was confusing or frustrating, and what you would do differently.)
+The biggest thing I learned in Stat 159, and especially on this project, is that using AI well means understanding what it gives you, not just pasting it in. A lot of the code here was drafted with Claude, but I added it one function at a time, read each piece, and ran the tests after every step. Those tests caught my own mistakes, like a cut-off paste and a function I forgot to save, and that one-step-flows-into-the-next workflow felt like a river carrying the project downstream until it was done. My git skills grew a lot over the semester: I write much more descriptive commit messages now, and I even split a commit with `git reset --soft` when I mixed two changes together. I'll be honest that I started on my Windows PC, ran into missing tools, and got lazy and switched to my Mac, which taught me to pick one reproducible setup and stick with it. In the end AI was most useful as a way to learn how to do the work myself, because what matters is the skills, not just the result.
