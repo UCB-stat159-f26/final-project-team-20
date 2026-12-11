@@ -42,6 +42,11 @@ def test_normalize_block_address_spaces_case_and_intersection_order() -> None:
     ]
 
 
+def test_normalize_block_address_strips_city_suffix_only() -> None:
+    raw = pd.Series(["1200 5TH ST, BERKELEY", "1200 5th st,  berkeley", "100 MAIN ST, OAKLAND"])
+    out = functions.normalize_block_address(raw).tolist()
+    assert out == ["1200 5TH ST", "1200 5TH ST", "100 MAIN ST, OAKLAND"]
+
 def test_normalize_block_address_missing_and_blank() -> None:
     out = functions.normalize_block_address(pd.Series([None, "", "   ", float("nan")], index=[3, 4, 5, 6]))
     assert out.isna().all()

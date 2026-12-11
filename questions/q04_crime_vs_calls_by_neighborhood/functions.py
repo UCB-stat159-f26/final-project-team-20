@@ -52,8 +52,10 @@ def normalize_block_address(addresses: pd.Series) -> pd.Series:
     The crime and calls files write the same place slightly differently:
     extra spaces (``"2600   SHATTUCK AVE"``) and intersections listed in
     either order (``"UNIVERSITY AVE & 6TH ST"`` vs ``"6TH ST & UNIVERSITY
-    AVE"``). The key is upper case, has single spaces, and lists the two
-    streets of an intersection in alphabetical order.
+    AVE"``), and a few calls append the city (``"1200 5TH ST, BERKELEY"``).
+    The key is upper case, has single spaces, drops a trailing
+    ``", BERKELEY"``, and lists the two streets of an intersection in
+    alphabetical order.
 
     Parameters
     ----------
@@ -69,14 +71,16 @@ def normalize_block_address(addresses: pd.Series) -> pd.Series:
     Examples
     --------
     >>> import pandas as pd
-    >>> normalize_block_address(pd.Series(["2600   shattuck ave",
+    >>> normalize_block_address(pd.Series(["2600   shattuck ave", "1200 5TH ST, BERKELEY",
     ...                                    "  UNIVERSITY AVE  &    6TH ST", None])).tolist()
-    ['2600 SHATTUCK AVE', '6TH ST & UNIVERSITY AVE', nan]
+    ['2600 SHATTUCK AVE', '1200 5TH ST', '6TH ST & UNIVERSITY AVE', nan]
     """
     def one(value: object) -> object:
         if not isinstance(value, str):
             return np.nan
         text = " ".join(value.upper().split())
+        if text.endswith(", BERKELEY"):
+            text = text[: -len(", BERKELEY")].rstrip()
         if not text:
             return np.nan
         streets = [part.strip() for part in text.split("&")]
