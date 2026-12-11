@@ -108,3 +108,11 @@ def test_hourly_profile_rows_sum_to_100_and_fill_missing_hours() -> None:
     np.testing.assert_allclose(profile.sum(axis=1), [100, 100])
     assert profile.loc["A", 1] == pytest.approx(200 / 3)
     assert profile.loc["A", 12] == 0
+
+# --- plot_hourly_heatmap -------------------------------------------------
+
+def test_plot_returns_figure_with_one_row_per_type() -> None:
+    df = pd.DataFrame({"call_type": ["A", "B"], "hour": [1, 22]})
+    fig = functions.plot_hourly_heatmap(functions.hourly_profile(df, ["A", "B"]))
+    ax = fig.axes[0]
+    assert [t.get_text() for t in ax.get_yticklabels()] == ["A", "B"]

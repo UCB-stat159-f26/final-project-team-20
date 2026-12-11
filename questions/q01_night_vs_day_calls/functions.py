@@ -254,3 +254,44 @@ def hourly_profile(
     profile.index.name = type_col
     profile.columns.name = hour_col
     return profile
+
+def plot_hourly_heatmap(
+    profile: pd.DataFrame,
+    night_start: int = NIGHT_START_HOUR,
+    night_end: int = NIGHT_END_HOUR,
+    title: str = "",
+) -> plt.Figure:
+    """Draw a heatmap of hourly call profiles, marking the night window.
+
+    Parameters
+    ----------
+    profile : pandas.DataFrame
+        Output of :func:`hourly_profile` (rows = call types, columns =
+        hours 0-23, values = percent of that type's calls).
+    night_start, night_end : int
+        Night window to outline, same meaning as in
+        :func:`label_time_of_day`.
+    title : str, optional
+        Figure title.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        The figure, so the caller can save it.
+    """
+    fig, ax = plt.subplots(figsize=(12, 0.45 * len(profile) + 1.6))
+    image = ax.imshow(profile.to_numpy(), aspect="auto", cmap="viridis")
+    ax.set_xticks(range(24))
+    ax.set_xticklabels([f"{h}" for h in range(24)])
+    ax.set_yticks(range(len(profile)))
+    ax.set_yticklabels(profile.index)
+    ax.set_xlabel("Hour of day (Berkeley local time)")
+    for start, end in ([(night_start, 24), (0, night_end)] if night_start > night_end
+                       else [(night_start, night_end)]):
+        ax.axvspan(start - 0.5, end - 0.5, fill=False, edgecolor="white",
+                   linewidth=2, linestyle="--")
+    fig.colorbar(image, ax=ax, label="% of that call type's calls")
+    if title:
+        ax.set_title(title)
+    fig.tight_layout()
+    return fig
