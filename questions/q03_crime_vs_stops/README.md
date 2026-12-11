@@ -4,7 +4,7 @@ Do areas with more reported crimes also receive more police stops?
 
 Owner: Kassem Lim. Datasets: Crime Data, Stop Data. Compare crime counts and stop counts across areas.
 
-Status: in progress
+Status: analysis complete; see `analysis.ipynb` and `narrative.md`
 
 ## Running and testing
 
@@ -65,10 +65,11 @@ blank trailing column. The crime CSV's first column is an unnamed row index.
   it appears to back the hub's crime dashboard.
 - **Placeholder coordinates.** 1,584 `cases_latlon` rows (4.1%) have `lat` and `lon`
   equal to `-361` and no block address. These are treated as missing and cannot be placed.
-- **Outside every polygon.** About 4.4% of stops (including 439 rows whose `City` is not
-  Berkeley and 87 with no coordinates) and about 0.6% of crime points with valid coordinates
-  fall outside all 24 neighborhoods. They are counted and reported as unassigned, not dropped
-  silently.
+- **Records that cannot be placed.** In the window, 464 of 10,650 stops (4.4%) were not
+  placed: 87 have no coordinates and 377 fall outside all 24 neighborhoods (most were
+  recorded in Emeryville, Oakland or Albany). Of 23,279 crime cases, 849 (3.6%) were not
+  placed: 702 have no usable coordinates and 147 fall outside every polygon. They are
+  counted as unassigned in `tables/coverage.csv`, not dropped silently.
 - **Stop coordinate precision.** Stop latitude/longitude are rounded to about three
   decimal places (roughly 100 m), so stops near a boundary can land in the neighboring area.
 - **UC Berkeley campus.** The campus is patrolled mainly by UCPD, whose incidents and
