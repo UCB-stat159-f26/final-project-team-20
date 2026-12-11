@@ -19,6 +19,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 _Q3_PATH = Path(__file__).resolve().parent.parent / "q03_crime_vs_stops" / "functions.py"
 _Q3_SPEC = spec_from_file_location("_q03_functions_for_q04", _Q3_PATH)
@@ -260,4 +261,94 @@ def assign_by_block(
     mapping = pd.Series(lookup[area_col].to_numpy(dtype=object), index=lookup[block_col])
     out = df.copy()
     out[area_col] = out[block_col].map(mapping).astype(object)
+    return out
+
+
+def call_to_crime_ratio(
+    df: pd.DataFrame,
+    calls_col: str,
+    crime_col: str,
+    min_crimes: int = 30,
+    level: float = 0.95,
+) -> pd.DataFrame:
+    """Calls per reported crime for each area, guarding against tiny denominators.
+
+    For each row (area) this adds:
+
+    - ``low_crime``: True when the area has fewer than ``min_crimes`` crimes.
+    - ``calls_per_crime``: calls divided by crimes; NaN for low-crime areas
+      (including zero crimes), so a handful of crimes cannot produce a huge,
+      meaningless ratio.
+    - ``ratio_low`` / ``ratio_high``: an approximate confidence interval for
+      the ratio, from a normal approximation on the log scale that treats
+      both counts as independent Poisson counts
+      (standard error ``sqrt(1/calls + 1/crimes)``). Real counts vary more
+      than Poisson, so read these as the *least* uncertainty to expect. NaN
+      for low-crime areas and areas with zero calls.
+    - ``relative_to_city``: ``calls_per_crime`` divided by the pooled ratio of
+      all non-low-crime areas (total calls / total crimes). 1.0 means "same
+      as the city overall"; 2.0 means twice as many calls per crime.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        One row per area with count columns. It is not modified.
+    calls_col, crime_col : str
+        Names of the call count and crime count columns.
+    min_crimes : int, default 30
+        Smallest crime count for which a ratio is reported. Must be at least 1.
+    level : float, default 0.95
+        Confidence level for the interval, between 0 and 1.
+
+    Returns
+    -------
+    pandas.DataFrame
+        A copy of ``df`` with the five columns above added, same order.
+
+    Raises
+    ------
+    KeyError
+        If a count column is missing.
+    ValueError
+        If ``min_crimes`` < 1, ``level`` is not between 0 and 1, or a count is
+        missing or negative.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> df = pd.DataFrame({"area": ["A", "B", "C"], "calls": [400, 100, 50], "crimes": [100, 100, 3]})
+    >>> out = call_to_crime_ratio(df, "calls", "crimes", min_crimes=10)
+    >>> out[["area", "low_crime", "calls_per_crime", "relative_to_city"]]
+      area  low_crime  calls_per_crime  relative_to_city
+    0    A      False              4.0               1.6
+    1    B      False              1.0               0.4
+    2    C       True              NaN               NaN
+    """
+    for col in (calls_col, crime_col):
+        if col not in df.columns:
+            raise KeyError(f"column {col!r} not found")
+    if min_crimes < 1:
+        raise ValueError("min_crimes must be at least 1")
+    if not 0 < level < 1:
+        raise ValueError("level must be between 0 and 1")
+    calls = pd.to_numeric(df[calls_col], errors="coerce").astype(float)
+    crimes = pd.to_numeric(df[crime_col], errors="coerce").astype(float)
+    if calls.isna().any() or crimes.isna().any():
+        raise ValueError("count columns must not have missing values")
+    if (calls < 0).any() or (crimes < 0).any():
+        raise ValueError("counts must not be negative")
+
+    out = df.copy()
+    low = crimes < min_crimes
+    ratio = (calls / crimes).where(~low)
+    z = stats.norm.ppf(0.5 + level / 2)
+    with np.errstate(divide="ignore"):
+        se = np.sqrt(1 / calls + 1 / crimes).where(~low & (calls > 0))
+    pooled = calls[~low].sum() / crimes[~low].sum() if (~low).any() else np.nan
+
+    out["low_crime"] = low.to_numpy()
+    out["calls_per_crime"] = ratio
+    out["ratio_low"] = ratio * np.exp(-z * se)
+    out["ratio_high"] = ratio * np.exp(z * se)
+    out["relative_to_city"] = ratio / pooled
     return out
