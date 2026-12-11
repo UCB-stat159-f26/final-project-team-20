@@ -13,4 +13,12 @@ Status: complete
 - `analysis.ipynb`: full analysis; writes to `figures/` and `tables/`
 - `narrative.md`: this question's section of the final report
 
-## How to
+## How to run
+
+Put `callsforservice_csv.csv` ("Calls for Service") and `Berkeley_PD_Cases_2016_to_Current.csv` ("Berkeley PD Cases 2016 to Current") from the Transparency Hub in `data/raw/`, then from the repository root run `make q02`. It takes about a minute because the permutation tests shuffle 10,000 times.
+
+## Troubleshooting
+
+- **Close the notebook in VS Code before running `make q02`.** `make` rewrites the file; if it is open, VS Code reports "The content of the file is newer" and you can lose edits.
+- **Use the `stat159-final` kernel.** If the notebook's kernel (top right in VS Code) is another environment, `make` runs it there and imports such as numpy can fail. Switch it with Select Another Kernel → Python Environments → stat159-final.
+- **Newer pandas versions** warn that `.dt.dayofweek` is deprecated; this code uses `.dt.day_of_week`, which works on both old and new versions.
