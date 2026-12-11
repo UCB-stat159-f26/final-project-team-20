@@ -18,8 +18,8 @@ Spearman correlation is used because the month-to-month relationship does not ha
 
 ## Findings
 
-TODO: State the Spearman correlations between monthly case counts and each of the top call categories, and name which categories survive Benjamini-Hochberg adjustment in the level version.
+Over 66 months, Spearman correlation between monthly case counts and call counts is 0.577 for audible alarm, 0.397 for advice, 0.378 for disturbance, 0.333 for parking violation, 0.203 for theft, 0.186 for noise disturbance, 0.166 for wireless 911, −0.274 for security check, −0.073 for welfare check, and −0.016 for traffic stop. After Benjamini-Hochberg adjustment within the level tests, four categories survive at 0.05: audible alarm, advice, disturbance, and parking violation. Security check is just outside that cutoff (adjusted p = 0.052).
 
-TODO: State whether those categories still survive when the test uses month-over-month changes and when it uses each category's share of all calls.
+Only disturbance still survives when the test uses month-over-month changes (0.485). Audible alarm (0.121), advice (0.108), and parking violation (0.030) do not. Theft, which does not survive in levels, does survive on month-over-month changes (0.321, 65 changes). On each category's share of all calls, audible alarm still survives (0.310), and disturbance does not (−0.008). Two categories that fail in levels survive as shares, both negative: security check (−0.437) and welfare check (−0.433).
 
-TODO: One sentence on whether the level association looks like a shared trend rather than a category-specific pattern. Do not treat a surviving correlation as a cause.
+Audible alarm, advice, and parking violation move with case counts in the levels but not from one month to the next, so those level associations look like a shared trend across the window rather than a pattern specific to the category, and a correlation that survives is not a cause.
