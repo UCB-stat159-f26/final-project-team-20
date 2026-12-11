@@ -97,3 +97,14 @@ def test_night_share_handles_type_with_no_day_calls() -> None:
     table = functions.night_share_by_type(df, min_calls=1)
     assert table.loc["A", "day"] == 0
     assert table.loc["A", "night_share"] == 1.0
+
+# --- hourly_profile ------------------------------------------------------
+
+def test_hourly_profile_rows_sum_to_100_and_fill_missing_hours() -> None:
+    df = pd.DataFrame({"call_type": ["A", "A", "A", "B"], "hour": [1, 1, 5, 23]})
+    profile = functions.hourly_profile(df, types=["B", "A"])
+    assert list(profile.index) == ["B", "A"]
+    assert list(profile.columns) == list(range(24))
+    np.testing.assert_allclose(profile.sum(axis=1), [100, 100])
+    assert profile.loc["A", 1] == pytest.approx(200 / 3)
+    assert profile.loc["A", 12] == 0

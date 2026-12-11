@@ -218,3 +218,39 @@ def night_share_by_type(
     out.columns.name = None
     out.index.name = type_col
     return out.sort_values("night_share", ascending=False)
+
+def hourly_profile(
+    df: pd.DataFrame,
+    types: list[str],
+    type_col: str = "call_type",
+    hour_col: str = "hour",
+) -> pd.DataFrame:
+    """Percent of each call type's calls that fall in each hour of the day.
+
+    Each row sums to 100, so call types of very different sizes can be
+    compared on one heatmap.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        One row per call, with call-type and hour columns.
+    types : list of str
+        Call types to include, in the row order wanted for the output.
+    type_col : str, default "call_type"
+        Column with the call type.
+    hour_col : str, default "hour"
+        Column with the hour of the day (0-23).
+
+    Returns
+    -------
+    pandas.DataFrame
+        Rows are ``types``, columns are hours 0-23, values are percents.
+        Hours with no calls are filled with 0.
+    """
+    subset = df[df[type_col].isin(types)]
+    counts = pd.crosstab(subset[type_col], subset[hour_col])
+    counts = counts.reindex(index=types, columns=range(24), fill_value=0)
+    profile = counts.div(counts.sum(axis=1), axis=0) * 100
+    profile.index.name = type_col
+    profile.columns.name = hour_col
+    return profile
