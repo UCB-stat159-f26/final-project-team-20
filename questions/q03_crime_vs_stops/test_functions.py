@@ -8,8 +8,10 @@ name so the eight question folders do not shadow each other.
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
+import geopandas as gpd
 import pandas as pd
 import pytest
+from shapely.geometry import box
 
 _PATH = Path(__file__).with_name("functions.py")
 _SPEC = spec_from_file_location(f"functions_{_PATH.parent.name}", _PATH)
@@ -142,3 +144,65 @@ def test_filter_to_window_errors() -> None:
         functions.filter_to_window(df, "s", "2024-01-01", "2024-01-02")
     with pytest.raises(ValueError):
         functions.filter_to_window(df, "t", "2024-02-01", "2024-01-01")
+
+
+# ------------------------------------------- load_neighborhoods / assign_neighborhood
+
+def _squares():
+    """Two unit squares side by side: A = [0,1]x[0,1], B = [1,2]x[0,1]."""
+    return gpd.GeoDataFrame(
+        {"neighborhood": ["B", "A"]}, geometry=[box(1, 0, 2, 1), box(0, 0, 1, 1)], crs="EPSG:4326"
+    )
+
+
+def test_load_neighborhoods_fixes_spelling_and_sorts(tmp_path) -> None:
+    raw = gpd.GeoDataFrame(
+        {"Name": ["Berekley Hills", "Albany Hill"], "Num_Units": [1, 2]},
+        geometry=[box(0, 0, 1, 1), box(1, 0, 2, 1)],
+        crs="EPSG:4326",
+    )
+    path = tmp_path / "nb.geojson"
+    raw.to_file(path, driver="GeoJSON")
+    nb = functions.load_neighborhoods(path)
+    assert nb["neighborhood"].tolist() == ["Albany Hill", "Berkeley Hills"]
+    assert list(nb.columns) == ["neighborhood", "geometry"]
+    assert nb.crs.to_epsg() == 4326
+
+
+def test_load_neighborhoods_rejects_duplicate_names(tmp_path) -> None:
+    raw = gpd.GeoDataFrame(
+        {"Name": ["Berekley Hills", "Berkeley Hills"]},
+        geometry=[box(0, 0, 1, 1), box(1, 0, 2, 1)],
+        crs="EPSG:4326",
+    )
+    path = tmp_path / "nb.geojson"
+    raw.to_file(path, driver="GeoJSON")
+    with pytest.raises(ValueError, match="duplicate"):
+        functions.load_neighborhoods(path)
+
+
+def test_assign_neighborhood_inside_outside_missing_and_border() -> None:
+    pts = pd.DataFrame(
+        {"lat": [0.5, 0.5, 5.0, None, 0.5], "lon": [0.5, 1.5, 5.0, 0.5, 1.0]},
+        index=[10, 11, 12, 13, 14],
+    )
+    out = functions.assign_neighborhood(pts, _squares())
+    labels = out["neighborhood"]
+    assert labels.loc[10] == "A"
+    assert labels.loc[11] == "B"
+    assert pd.isna(labels.loc[12])  # outside every polygon
+    assert pd.isna(labels.loc[13])  # missing coordinate
+    assert labels.loc[14] == "A"  # on the shared border: alphabetically first
+    assert out.index.tolist() == [10, 11, 12, 13, 14]
+    assert "neighborhood" not in pts.columns  # input untouched
+
+
+def test_assign_neighborhood_empty_input() -> None:
+    pts = pd.DataFrame({"lat": pd.Series([], dtype=float), "lon": pd.Series([], dtype=float)})
+    out = functions.assign_neighborhood(pts, _squares())
+    assert out.empty and "neighborhood" in out.columns
+
+
+def test_assign_neighborhood_missing_column() -> None:
+    with pytest.raises(KeyError):
+        functions.assign_neighborhood(pd.DataFrame({"lat": [0.5]}), _squares())
