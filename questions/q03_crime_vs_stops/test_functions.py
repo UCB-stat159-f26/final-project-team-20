@@ -291,3 +291,58 @@ def test_merge_area_counts_errors() -> None:
         functions.merge_area_counts(b, b, "area")
     with pytest.raises(KeyError):
         functions.merge_area_counts(b, b.rename(columns={"area": "zone", "y": "z"}), "area")
+
+
+# ------------------------------------------------------------- area_correlation
+
+def test_area_correlation_perfect_linear() -> None:
+    df = pd.DataFrame({"x": [1, 2, 3, 4, 5], "y": [2, 4, 6, 8, 10]})
+    res = functions.area_correlation(df, "x", "y")
+    assert res["n"] == 5
+    assert res["pearson_r"] == pytest.approx(1.0)
+    assert res["spearman_rho"] == pytest.approx(1.0)
+    assert set(res) == {"n", "pearson_r", "pearson_p", "spearman_rho", "spearman_p"}
+
+
+def test_area_correlation_monotone_but_not_linear() -> None:
+    # Ranks agree perfectly, the straight-line fit does not.
+    df = pd.DataFrame({"x": [1, 2, 3, 4, 5], "y": [1, 2, 3, 4, 100]})
+    res = functions.area_correlation(df, "x", "y")
+    assert res["spearman_rho"] == pytest.approx(1.0)
+    assert res["pearson_r"] < 0.8
+
+
+def test_area_correlation_known_negative_value() -> None:
+    df = pd.DataFrame({"x": [1, 2, 3], "y": [3, 1, 2]})
+    res = functions.area_correlation(df, "x", "y")
+    assert res["pearson_r"] == pytest.approx(-0.5)
+    assert res["spearman_rho"] == pytest.approx(-0.5)
+
+
+def test_area_correlation_drops_missing_and_reports_n() -> None:
+    df = pd.DataFrame({"x": [1, 2, 3, 4, None], "y": [1, 2, None, 4, 5]})
+    assert functions.area_correlation(df, "x", "y")["n"] == 3
+
+
+def test_area_correlation_log_option() -> None:
+    df = pd.DataFrame({"x": [0, 9, 99, 999], "y": [0, 99, 9999, 999999]})
+    # Both columns are logged: log10(1 + x) = 0, 1, 2, 3 and log10(1 + y) = 0, 2, 4, 6.
+    assert functions.area_correlation(df, "x", "y", log=True)["pearson_r"] == pytest.approx(1.0)
+    assert functions.area_correlation(df, "x", "y")["pearson_r"] < 0.999
+    with pytest.raises(ValueError):
+        functions.area_correlation(pd.DataFrame({"x": [-1, 1, 2], "y": [1, 2, 3]}), "x", "y", log=True)
+
+
+def test_area_correlation_constant_column_gives_nan() -> None:
+    df = pd.DataFrame({"x": [1, 2, 3], "y": [5, 5, 5]})
+    res = functions.area_correlation(df, "x", "y")
+    assert pd.isna(res["pearson_r"]) and pd.isna(res["spearman_rho"])
+
+
+def test_area_correlation_errors() -> None:
+    with pytest.raises(ValueError, match="at least 3"):
+        functions.area_correlation(pd.DataFrame({"x": [1, 2], "y": [1, 2]}), "x", "y")
+    with pytest.raises(ValueError):
+        functions.area_correlation(pd.DataFrame({"x": [], "y": []}), "x", "y")
+    with pytest.raises(KeyError):
+        functions.area_correlation(pd.DataFrame({"x": [1, 2, 3]}), "x", "y")

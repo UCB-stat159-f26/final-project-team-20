@@ -10,11 +10,13 @@ Shared loaders and the random seed live in ``src.common``.
 
 from __future__ import annotations
 
+import warnings
 from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 #: Time zone used for every date comparison in this question.
 LOCAL_TZ = "America/Los_Angeles"
@@ -449,3 +451,72 @@ def merge_area_counts(
                 filled = filled.astype(source[col].dtype)
             merged[col] = filled
     return merged.reset_index(drop=True)
+
+
+def area_correlation(df: pd.DataFrame, x: str, y: str, log: bool = False) -> dict[str, float]:
+    """Pearson and Spearman correlation between two per-area columns.
+
+    Rows where either value is missing are dropped first, and the number of
+    areas actually used is reported as ``n``. Pearson measures a straight-line
+    relationship and is pulled around by a few very large areas; Spearman uses
+    ranks, so it only asks whether areas with more of ``x`` tend to have more
+    of ``y``. Neither says anything about cause.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        One row per area.
+    x, y : str
+        Names of two numeric columns (e.g. crime and stop counts).
+    log : bool, default False
+        If True, compute Pearson on ``log10(1 + value)`` instead of the raw
+        values, which reduces the pull of the largest areas. Spearman is the
+        same either way because the log does not change ranks.
+
+    Returns
+    -------
+    dict
+        ``n`` (int), ``pearson_r``, ``pearson_p``, ``spearman_rho`` and
+        ``spearman_p`` (floats; two-sided p-values). Coefficients are NaN when
+        a column is constant.
+
+    Raises
+    ------
+    KeyError
+        If ``x`` or ``y`` is not a column of ``df``.
+    ValueError
+        If fewer than 3 complete rows remain, or ``log=True`` and a value is
+        below 0.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> df = pd.DataFrame({"crimes": [1, 2, 3, 4], "stops": [10, 20, 30, 80]})
+    >>> res = area_correlation(df, "crimes", "stops")
+    >>> res["n"], round(res["spearman_rho"], 3)
+    (4, 1.0)
+    """
+    for col in (x, y):
+        if col not in df.columns:
+            raise KeyError(f"column {col!r} not found")
+    data = df[[x, y]].apply(pd.to_numeric, errors="coerce").dropna()
+    if len(data) < 3:
+        raise ValueError(f"need at least 3 complete rows, got {len(data)}")
+    xs, ys = data[x].to_numpy(dtype=float), data[y].to_numpy(dtype=float)
+    if log:
+        if (xs < 0).any() or (ys < 0).any():
+            raise ValueError("log=True needs values of at least 0")
+        xs, ys = np.log10(1 + xs), np.log10(1 + ys)
+
+    with warnings.catch_warnings():
+        # A constant column gives NaN coefficients; that is reported, not raised.
+        warnings.simplefilter("ignore", stats.ConstantInputWarning)
+        pearson = stats.pearsonr(xs, ys)
+        spearman = stats.spearmanr(xs, ys)
+    return {
+        "n": int(len(data)),
+        "pearson_r": float(pearson.statistic),
+        "pearson_p": float(pearson.pvalue),
+        "spearman_rho": float(spearman.statistic),
+        "spearman_p": float(spearman.pvalue),
+    }
