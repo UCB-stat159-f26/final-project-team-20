@@ -4,4 +4,64 @@ Does the relationship between reported crime and police calls vary across neighb
 
 Owner: Kassem Lim. Datasets: Crime Data, Calls for Service. Relate crime and calls within neighborhoods and compare that relationship across areas.
 
-Status: not started
+Status: in progress
+
+## Data
+
+Raw files live in `data/raw/`, which is not committed. To recreate them, run
+`python questions/q03_crime_vs_stops/get_data.py` from the repository root (one script
+fetches the files for both Q3 and Q4 and prints each file's SHA-256). The BPD sources are
+live, so a new download can differ from the snapshot below. Download dates are UTC.
+
+| File in `data/raw/` | Source | Downloaded | Rows x columns | SHA-256 |
+| --- | --- | --- | --- | --- |
+| `berkeley_pd_calls_for_service_2019_current.csv` | "Berkeley PD Calls for Service (2019 - Current, CSV)", <https://www.arcgis.com/sharing/rest/content/items/272dfb0d5c5144679368fb2f97422a35/data> | 2026-12-11 | 363,393 x 12 | `af8bc7b1fc2dbaf9c751f643fd82b34cb600409bb944207cd8be254487602008` |
+| `berkeley_pd_cases_latlon_2024_current.csv` | BPD feature layer `cases_latlon`, <https://services7.arcgis.com/vIHhVXjE1ToSg0Fz/arcgis/rest/services/cases_latlon/FeatureServer/0>, query `Occurred_Datetime >= DATE '2023-12-31'`, all fields, paged by `ObjectId` | 2026-12-11 | 38,822 x 15 | `f43a7e1ef206872762f877b1f5b58ec43f11d46e1a257e40c60869b2d8d20861` |
+| `berkeley_pd_cases_2016_current.csv` | "Berkeley PD Cases 2016 to Current" (the hub's crime CSV), <https://www.arcgis.com/sharing/rest/content/items/2501f4e4924046afa2a2be6a685bc9b2/data> | 2026-12-11 | 152,030 x 10 | `7a45811056eb7aca1b54831c725d2fb34523537e78c4a9bdb8987e55765c67c5` |
+| `berkeley_neighborhoods.geojson` | City of Berkeley "Neighborhoods" layer (Office of Economic Development, January 2023), <https://services1.arcgis.com/IYiCpZoSIq9lAxi8/arcgis/rest/services/Neighborhoods/FeatureServer/8> | 2026-12-11 | 24 polygons | `da833a71eb03138136e4e94dfbab41be3eb7c378d2ba1cc8e8358d73e946f327` |
+
+Row counts include every row in the file. The two hub CSVs start with an unnamed row-index
+column. Despite its title, the calls file starts on 2021-01-01.
+
+## Data decisions
+
+- **Window.** 2024-01-01 to 2026-05-26 inclusive, in America/Los_Angeles local dates.
+  This matches Q3 (it is the range the stop data covers), so the two questions describe the
+  same period. Call timestamps carry a `-08:00`/`-07:00` offset and are converted to local
+  time; the `cases_latlon` timestamps are UTC milliseconds and are converted the same way.
+  82 calls have no timestamp and are dropped.
+- **Counting unit.** Calls: one row per `Incident Number` (already unique). Crime: distinct
+  `Case_Number` (the file has one row per statute).
+- **Which calls.** The main analysis uses community-generated calls, `Source` in
+  `Telephone`, `911 Call` or `OnLine`. All calls (including `Officer Initiated`, e.g.
+  "Traffic Stop" and "Pedestrian Stop" call types) are shown side by side for comparison.
+  Officer-initiated entries record police activity, much of it the same stops that appear
+  in the stop data, rather than residents asking for help.
+- **Area.** The 24 City of Berkeley neighborhoods. Crime records are placed by a
+  point-in-polygon spatial join of their coordinates.
+- **Calls have no coordinates.** The calls CSV has only `Block Address` and `ZIP Code`.
+  (BPD's calls layer with coordinates, "Calls For Service Complete Public", rejects every
+  query.) Each call is therefore given the neighborhood that most crime points at the same
+  block address fall in. Block addresses are compared after upper-casing, collapsing spaces
+  and putting the two streets of an intersection in alphabetical order. During inspection,
+  95.9% of 2024-or-later calls had a block address that also appears in the crime layer;
+  the rest are counted as unassigned. 224 of 3,603 crime blocks have points in more than one
+  neighborhood (mostly boundary streets); they take the majority neighborhood.
+- **Crime locations.** The hub's crime CSV has no coordinates, so locations come from the
+  BPD `cases_latlon` layer, which holds the same records plus `lat`/`lon`. Cross-check: of
+  the 38,774 distinct (case number, statute) pairs dated 2024 or later in the hub CSV,
+  38,773 also appear in `cases_latlon`. The layer is not listed in the hub's search page; it
+  appears to back the hub's crime dashboard.
+- **Placeholder coordinates.** 1,584 `cases_latlon` rows (4.1%) have `lat` and `lon` equal
+  to `-361` and no block address. They cannot be placed and are counted as unassigned.
+- **Outside every polygon.** About 0.6% of crime points with valid coordinates fall outside
+  all 24 neighborhoods (e.g. parts of the Marina and a few boundary blocks). They are
+  counted and reported as unassigned.
+- **Small denominators.** Neighborhoods with very few crimes give unstable call-to-crime
+  ratios, so ratios are only reported for areas above a minimum crime count (set in the
+  notebook); smaller areas are flagged rather than ranked.
+- **UC Berkeley campus.** The campus is patrolled mainly by UCPD, whose calls and incidents
+  are not in BPD data, so BPD counts for the "University of California Berkeley"
+  neighborhood understate police activity there.
+- **Spelling.** The source layer spells one neighborhood "Berekley Hills". The raw file is
+  left unchanged; outputs use "Berkeley Hills".
