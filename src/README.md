@@ -1,5 +1,7 @@
 # Source
 
-Shared, documented Python functions imported by the notebooks. We need at least four functions here, each with a docstring (purpose, inputs and types, outputs).
+`common.py` holds shared dataset loaders and `RANDOM_SEED` only. Keep it tiny.
 
-Tests for these functions live in `tests/`.
+Only the data owner edits `src/common.py`. Everything else goes in your question's own `functions.py`.
+
+To change this folder, open a small separate pull request or ask the group first. See `CONTRIBUTING.md`.
