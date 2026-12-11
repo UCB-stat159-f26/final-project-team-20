@@ -1,0 +1,60 @@
+AI Documentation — Stat 159 Final Project, Team 20
+===================================================
+
+This file records how each team member used AI tools (ChatGPT, Claude,
+Copilot, etc.) while working on this project. Each person adds their own
+entries as they go.
+
+For each entry, include:
+  - Tool used
+  - What you used it for
+  - What you changed, checked, or wrote yourself
+
+
+---------------------------------------------------
+Gerald Liu
+---------------------------------------------------
+Tool: Claude (Anthropic)
+
+How I used it:
+- Brainstorming and planning: narrowing our question list to Q1 and Q2,
+  sharpening their hypotheses, and turning instructions.md into a
+  checklist.
+- Data checks: locating the crime dataset on the Transparency Hub
+  ("Berkeley PD Cases 2016 to Current") and spotting that timestamps are
+  in UTC and that the Cases file has one row per charge.
+- Code drafts: Claude drafted the Q1 and Q2 functions, tests, notebook
+  cells and narrative text, with an explanation of each piece.
+
+What I did myself:
+- Built the analysis step by step: added one function at a time, read
+  and audited each one, and ran pytest after every step before
+  committing (24+ commits, each with a description of what I checked).
+- Caught and fixed problems along the way: a truncated paste and an
+  unsaved function (both caught by my test runs), a pandas deprecation
+  warning (dt.dayofweek -> dt.day_of_week), a notebook running on the
+  wrong kernel, a save conflict with make, and a mixed-up commit that I
+  split with git reset --soft.
+- Verified reproducibility: re-ran make q01 and make q02 on my laptop
+  and confirmed every result matched exactly.
+- Managed the work on GitHub: opened issues for Q1, Q2 and a team-wide
+  pytest bug, used a feature branch, opened a PR and requested review,
+  and kept this shared file in its own PR.
+- Wrote my personal reflection and documented troubleshooting tips in
+  the Q2 README.
+
+
+---------------------------------------------------
+[Teammate name]
+---------------------------------------------------
+Tool:
+
+-
+
+
+---------------------------------------------------
+[Teammate name]
+---------------------------------------------------
+Tool:
+
+-
