@@ -73,3 +73,16 @@ def test_hourly_rate_divides_by_number_of_each_day_type() -> None:
     assert out.loc[10, "weekday"] == pytest.approx(1.0)
     assert out.loc[22, "weekend"] == pytest.approx(0.5)
     assert out["weekend"].sum() == pytest.approx(0.5)
+
+# --- share_by_day_type ---------------------------------------------------
+
+def test_share_by_day_type_compares_within_group_shares() -> None:
+    df = pd.DataFrame({
+        "type": ["A", "A", "B", "B", "A", "B", "B", "B"],
+        "day_type": ["weekday"] * 4 + ["weekend"] * 4,
+    })
+    out = functions.share_by_day_type(df, "type", min_count=1)
+    assert out.loc["A", "weekday_share"] == pytest.approx(0.5)
+    assert out.loc["A", "weekend_share"] == pytest.approx(0.25)
+    assert list(out.index) == ["B", "A"]  # B leans weekend
+    assert out["weekday_share"].sum() == pytest.approx(1.0)

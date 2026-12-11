@@ -165,3 +165,41 @@ def hourly_rate_by_day_type(
         rates[col] = rates[col] / n_days[col] if n_days[col] else np.nan
     rates.columns.name = None
     return rates
+
+def share_by_day_type(
+    df: pd.DataFrame,
+    type_col: str,
+    min_count: int = 1000,
+) -> pd.DataFrame:
+    """Compare each category's share of weekday records with its share of weekend records.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        One row per record, with ``day_type`` (from :func:`add_day_type`)
+        and a category column.
+    type_col : str
+        Column with the category (e.g. call type or crime type).
+    min_count : int, default 1000
+        Categories with fewer total records are left out.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per category with columns ``total``, ``weekday_share`` and
+        ``weekend_share`` (each the category's fraction of all weekday or
+        weekend records, 0-1), and ``weekend_minus_weekday``. Sorted from
+        most weekend-leaning to most weekday-leaning.
+    """
+    counts = pd.crosstab(df[type_col], df["day_type"])
+    counts = counts.reindex(columns=["weekday", "weekend"], fill_value=0)
+    shares = counts / counts.sum(axis=0)
+    out = pd.DataFrame({
+        "total": counts.sum(axis=1),
+        "weekday_share": shares["weekday"],
+        "weekend_share": shares["weekend"],
+    })
+    out["weekend_minus_weekday"] = out["weekend_share"] - out["weekday_share"]
+    out = out[out["total"] >= min_count]
+    out.index.name = type_col
+    return out.sort_values("weekend_minus_weekday", ascending=False)
