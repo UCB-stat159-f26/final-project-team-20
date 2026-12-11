@@ -1,4 +1,4 @@
-"""Example test for this question's functions.
+"""Tests for q01_night_vs_day_calls/functions.py.
 
 Pytest collects this file when you run ``pytest`` from the repository root.
 The loader below imports this folder's ``functions.py`` under a unique module
@@ -8,7 +8,13 @@ name so the eight question folders do not shadow each other.
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+
+import numpy as np
 import pandas as pd
+import pytest
 
 _PATH = Path(__file__).with_name("functions.py")
 _SPEC = spec_from_file_location(f"functions_{_PATH.parent.name}", _PATH)
@@ -17,6 +23,14 @@ assert _SPEC is not None and _SPEC.loader is not None
 _SPEC.loader.exec_module(functions)
 
 
-def test_count_rows_matches_known_length() -> None:
-    frame = pd.DataFrame({"value": [1, 2, 3]})
-    assert functions.count_rows(frame) == 3
+# --- parse_bpd_datetime -------------------------------------------------
+
+def test_parse_converts_utc_to_pacific_in_summer_and_winter() -> None:
+    raw = pd.Series(["2024/07/01 03:00:00+00", "2024/01/15 03:00:00+00"])
+    hours = functions.parse_bpd_datetime(raw).dt.hour.tolist()
+    assert hours == [20, 19]  # PDT is UTC-7, PST is UTC-8
+
+
+def test_parse_turns_bad_values_into_nat() -> None:
+    raw = pd.Series(["not a date", None])
+    assert functions.parse_bpd_datetime(raw).isna().all()
