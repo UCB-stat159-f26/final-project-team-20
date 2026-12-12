@@ -9,8 +9,9 @@ These notes cover both of my questions:
 
 - **Data.** Crime, calls and stop data, plus City of Berkeley neighborhood boundaries, are
   documented in each question's README (source URL, download date, rows x columns, SHA-256).
-  `questions/q03_crime_vs_stops/get_data.py` re-downloads every raw file both questions use
-  into `data/raw/` and checks the hashes.
+  Each question folder has its own `get_data.py` (Q4's is a copy of Q3's with Q4's files).
+  The notebooks call it to download any missing raw file into `data/raw/` and check the
+  hashes, so `make q03` / `make q04` run on a fresh clone.
 - **Common unit and window.** Both questions compare the 24 City of Berkeley neighborhoods over
   2024-01-01 to 2026-05-26 (local dates), which is the range of the stop data.
   - Crime cases and stops are placed by coordinates.
@@ -48,10 +49,9 @@ Headline results (details in the narratives):
 
 ```bash
 conda activate stat159-final
-python questions/q03_crime_vs_stops/get_data.py   # downloads raw files into data/raw/
-make q03
-make q04
-pytest --import-mode=importlib                    # see the pytest note below
+make q03   # downloads any missing raw files, then runs the notebook and tests
+make q04   # same, with Q4's own download script
+pytest
 ```
 
 ## What is left
@@ -66,18 +66,9 @@ pytest --import-mode=importlib                    # see the pytest note below
 
 I did not edit these files; they belong to the group or to their owners.
 
-1. **`pytest.ini`: make `pytest` / `make test` work from the repository root.** It currently
-   fails for everyone, on `main` as well, with 7 "import file mismatch" collection errors.
-   All eight question folders contain `test_functions.py` and pytest's default import mode
-   cannot tell them apart. Proposed one-line addition under `[pytest]`:
-
-   ```ini
-   addopts = --import-mode=importlib
-   ```
-
-   With that flag all tests are collected and pass (`pytest --import-mode=importlib` gives
-   the same result today). `make q03`-style targets are unaffected because they test one
-   folder at a time.
+1. **`pytest.ini`: make `pytest` / `make test` work from the repository root. Done (fixed
+   on `main`).** `pytest.ini` now sets `addopts = --import-mode=importlib`, so plain `pytest`
+   collects every question's `test_functions.py` and passes.
 2. **`report/main_narrative.ipynb`.** The Q3 and Q4 "Owner: [MEMBER 2 NAME]" labels should say
    "Kassem Lim".
 3. **`data/README.md`: download links.** Suggested entries for the datasets I used:
@@ -107,9 +98,9 @@ I did not edit these files; they belong to the group or to their owners.
    Suggested line: `data/processed/*/*.parquet`.
 6. **`environment.yml`.** No change needed. Everything used is already listed (pandas,
    geopandas, scipy, matplotlib, pyarrow, nbconvert, pytest).
-7. **`Makefile` (optional).** `make q03` / `make q04` fail on a fresh clone until the raw data
-   are downloaded. A `data` target that runs `get_data.py`, or a shared download script, would
-   help. `make all` would also need the raw files.
+7. **`Makefile` (optional).** No longer needed for Q3/Q4: their notebooks now download any
+   missing raw data themselves, so `make q03` / `make q04` run on a fresh clone (checked
+   2026-12-11).
 
 ## Notes for the main report
 
@@ -141,5 +132,6 @@ I did not edit these files; they belong to the group or to their owners.
   the same window, so the two sections agree.
 - **Storing data.** The raw files (about 90 MB) are not committed. Do we commit small
   processed subsets, use Zenodo/Hugging Face, or rely on download scripts?
-- **Where `get_data.py` lives.** It sits in the Q3 folder but also serves Q4. If the group
-  wants one shared download script, it could move to a top-level `scripts/` folder.
+- **Where `get_data.py` lives.** Q3 and Q4 each have their own copy, so the folders stay
+  independent. If the group wants one shared download script, it could move to a top-level
+  `scripts/` folder.
