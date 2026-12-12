@@ -103,6 +103,77 @@ def test_load_raw_empty_file_returns_empty_frame(tmp_path) -> None:
     assert {"local_datetime", "lat", "lon"} <= set(df.columns)
 
 
+# The same two cases as CRIME_CSV, as the team's feature-service export
+# (Berkeley_PD_Cases_2016_to_Current.csv): BOM, UTC text with "+00", no lat/lon.
+TEAM_CRIME_CSV = (
+    "﻿Case_Number,Occurred_Datetime,Incident_Type,Block_Address,ZIP_Code,ObjectId\n"
+    "2024-00000001,2024/01/01 08:00:00+00,Assault,1900 SHATTUCK AVE,94704,1\n"
+    "2024-00000002,2024/07/01 00:00:00+00,Theft,,94704,2\n"
+)
+
+# ... and as the Open Data hub CSV: spaced names, index column, local time.
+HUB_CRIME_CSV = (
+    ",Case Number,Occurred Datetime,Incident Type,Block Address,ZIP Code\n"
+    "10,2024-00000001,2024-01-01 00:00:00,Assault,1900 SHATTUCK AVE,94704\n"
+    "11,2024-00000002,2024-06-30 17:00:00,Theft,,94704\n"
+)
+
+EXPECTED_LOCAL = [pd.Timestamp("2024-01-01 00:00"), pd.Timestamp("2024-06-30 17:00")]
+
+
+def test_load_raw_crime_accepts_team_export_without_coordinates(tmp_path) -> None:
+    path = _write(tmp_path, "Berkeley_PD_Cases_2016_to_Current.csv", TEAM_CRIME_CSV)
+    with pytest.warns(UserWarning, match="lat/lon"):
+        df = functions.load_raw(path, "crime")
+    assert df["Case_Number"].tolist() == ["2024-00000001", "2024-00000002"]
+    assert df["local_datetime"].tolist() == EXPECTED_LOCAL
+    assert df["lat"].isna().all() and df["lon"].isna().all()
+
+
+def test_load_raw_crime_accepts_hub_spaced_names_and_local_time(tmp_path) -> None:
+    path = _write(tmp_path, "berkeley_pd_cases_2016_current.csv", HUB_CRIME_CSV)
+    with pytest.warns(UserWarning, match="lat/lon"):
+        df = functions.load_raw(path, "crime")
+    assert {"Case_Number", "Occurred_Datetime", "Block_Address", "ZIP_Code"} <= set(df.columns)
+    assert df["local_datetime"].tolist() == EXPECTED_LOCAL
+    assert df["ZIP_Code"].tolist() == ["94704", "94704"]
+
+
+# ------------------------------------------------------- to_local_datetime
+
+def test_to_local_datetime_same_moment_in_every_format() -> None:
+    # Case 2026-00054436 as stored by the three BPD exports.
+    formats = ["1796719140000", "2026/12/08 08:39:00+00", "2026-12-08 00:39:00-08:00",
+               "2026-12-08T08:39:00Z", "2026-12-08 00:39:00"]
+    for text in formats:
+        out = functions.to_local_datetime(pd.Series([text]))
+        assert out.iloc[0] == pd.Timestamp("2026-12-08 00:39"), text
+        assert out.dt.tz is None
+
+
+def test_to_local_datetime_daylight_saving_and_blanks() -> None:
+    out = functions.to_local_datetime(
+        pd.Series(["2025/07/16 01:19:00+00", "", None, "2025/01/16 02:19:00+00"], index=[7, 8, 9, 10])
+    )
+    assert out.index.tolist() == [7, 8, 9, 10]
+    assert out.iloc[0] == pd.Timestamp("2025-07-15 18:19")  # PDT, UTC-7
+    assert out.iloc[1:3].isna().all()
+    assert out.iloc[3] == pd.Timestamp("2025-01-15 18:19")  # PST, UTC-8
+
+
+def test_to_local_datetime_empty_and_all_blank() -> None:
+    assert functions.to_local_datetime(pd.Series([], dtype=str)).empty
+    out = functions.to_local_datetime(pd.Series(["", None]))
+    assert out.isna().all() and pd.api.types.is_datetime64_any_dtype(out)
+
+
+def test_to_local_datetime_rejects_mixed_or_bad_values() -> None:
+    with pytest.raises(ValueError, match="mix"):
+        functions.to_local_datetime(pd.Series(["2026/12/08 08:39:00+00", "2026-12-08 00:39:00"]))
+    with pytest.raises(ValueError):
+        functions.to_local_datetime(pd.Series(["not a date"]))
+
+
 # --------------------------------------------------------- filter_to_window
 
 def _times(values, tz=None):

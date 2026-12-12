@@ -25,16 +25,102 @@ LOCAL_TZ = "America/Los_Angeles"
 NAME_FIXES = {"Berekley Hills": "Berkeley Hills"}
 
 # Columns each raw file must contain, by ``kind`` (see ``load_raw``).
+# ``lat``/``lon`` are optional for crime: only the cases_latlon layer has them.
 _REQUIRED = {
     "stops": ["LEA_Record_ID", "StopDate", "StopTime", "Latitude", "Longitude"],
-    "crime": ["Case_Number", "Occurred_Datetime", "lat", "lon"],
+    "crime": ["Case_Number", "Occurred_Datetime"],
 }
+
+# A clock time followed by a UTC offset such as "Z", "+00", "-08:00" or "-0800".
+_OFFSET_PATTERN = r"\d:\d{2}(?::\d{2}(?:\.\d+)?)?\s*(?:Z|[+-]\d{2}(?::?\d{2})?)$"
 
 
 def _coordinates(values: pd.Series, limit: float) -> pd.Series:
     """Convert coordinate strings to floats; out-of-range values become NaN."""
     numbers = pd.to_numeric(values, errors="coerce")
     return numbers.where(numbers.abs() <= limit)
+
+
+def _rename_columns(df: pd.DataFrame, old: str, new: str) -> pd.DataFrame:
+    """Replace ``old`` with ``new`` in column names, e.g. "Case Number" -> "Case_Number".
+
+    Different exports of the same BPD table spell column names with spaces or
+    with underscores. Unnamed index columns and names whose new spelling
+    already exists are left alone.
+    """
+    rename = {
+        col: col.replace(old, new)
+        for col in df.columns
+        if old in col and not col.startswith("Unnamed") and col.replace(old, new) not in df.columns
+    }
+    return df.rename(columns=rename)
+
+
+def to_local_datetime(values: pd.Series, tz: str = LOCAL_TZ) -> pd.Series:
+    """Parse BPD timestamp text into tz-naive local time.
+
+    BPD exports store the same moment in different ways. The format is
+    detected from the values, and all non-blank values must share one format:
+
+    - whole numbers: milliseconds since 1970-01-01 UTC (``cases_latlon``
+      layer, e.g. ``1796719140000``);
+    - text with a UTC offset: ``2026-12-09 05:41:45-08:00`` (Open Data hub
+      CSV) or ``2026/12/08 08:39:00+00`` (ArcGIS feature-service CSV, which
+      stores UTC);
+    - text without an offset: assumed to be local time already (Open Data hub
+      crime CSV, e.g. ``2026-12-08 00:39:00``).
+
+    Dates may use ``-`` or ``/`` between year, month and day (year first).
+
+    Parameters
+    ----------
+    values : pandas.Series
+        Timestamp text (or numbers). Blank and missing values become NaT.
+    tz : str, default "America/Los_Angeles"
+        Local time zone to convert to.
+
+    Returns
+    -------
+    pandas.Series
+        tz-naive datetime64 values in ``tz``, with the index of ``values``.
+
+    Raises
+    ------
+    ValueError
+        If the values mix formats, or a value cannot be parsed.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> to_local_datetime(pd.Series(["2026/12/08 08:39:00+00"])).iloc[0]
+    Timestamp('2026-12-08 00:39:00')
+    >>> to_local_datetime(pd.Series(["1796719140000"])).iloc[0]
+    Timestamp('2026-12-08 00:39:00')
+    """
+    text = pd.Series(values, dtype="string").str.strip()
+    text = text.mask(text == "")
+    present = text.dropna()
+    if present.empty:
+        return pd.Series(pd.NaT, index=text.index, dtype="datetime64[ns]")
+
+    is_millis = present.str.fullmatch(r"-?\d+")
+    has_offset = present.str.contains(_OFFSET_PATTERN, regex=True)
+    if is_millis.all():
+        millis = pd.to_numeric(text, errors="raise").astype("float64")
+        stamps = pd.to_datetime(millis, unit="ms", utc=True)
+    elif has_offset.all():
+        iso = text.str.replace("/", "-", regex=False)
+        iso = iso.str.replace(r"([+-]\d{2})$", r"\1:00", regex=True)  # "+00" -> "+00:00"
+        stamps = pd.to_datetime(iso, utc=True, format="ISO8601", errors="raise")
+    elif not (is_millis | has_offset).any():
+        iso = text.str.replace("/", "-", regex=False)
+        return pd.to_datetime(iso, format="ISO8601", errors="raise")
+    else:
+        raise ValueError(
+            "timestamps mix formats (epoch milliseconds, with UTC offset, without offset); "
+            f"first value: {present.iloc[0]!r}"
+        )
+    return stamps.dt.tz_convert(tz).dt.tz_localize(None)
 
 
 def load_raw(path: str | Path, kind: str) -> pd.DataFrame:
@@ -59,9 +145,15 @@ def load_raw(path: str | Path, kind: str) -> pd.DataFrame:
           (``MM/DD/YYYY``) and ``StopTime`` (``HH:MM``) are already local time.
           Columns that are blank in every row (the file ends with an unnamed
           empty column) are dropped.
-        - ``"crime"``: the BPD ``cases_latlon`` layer saved as CSV.
-          ``Occurred_Datetime`` holds milliseconds since 1970-01-01 UTC and is
-          converted to local time.
+        - ``"crime"``: any export of the BPD cases table. Column names may use
+          underscores (``Case_Number``) or spaces (``Case Number``); spaces
+          are changed to underscores. ``Occurred_Datetime`` is parsed by
+          ``to_local_datetime`` (epoch milliseconds, text with a UTC offset,
+          or local text). Accepted files: the ``cases_latlon`` layer (used in
+          the analysis), the team's ``Berkeley_PD_Cases_2016_to_Current.csv``
+          and the hub's ``berkeley_pd_cases_2016_current.csv``. Only
+          ``cases_latlon`` has ``lat``/``lon``; for the others both are NaN
+          and a warning says the rows cannot be placed on the map.
 
     Returns
     -------
@@ -69,6 +161,11 @@ def load_raw(path: str | Path, kind: str) -> pd.DataFrame:
         One row per row of the file, with the original columns (as strings)
         plus ``local_datetime``, ``lat`` and ``lon``. For ``"crime"`` the
         original ``lat``/``lon`` text columns are replaced by the floats.
+
+    Warns
+    -----
+    UserWarning
+        For ``"crime"``, if the file has no ``lat``/``lon`` columns.
 
     Raises
     ------
@@ -88,8 +185,10 @@ def load_raw(path: str | Path, kind: str) -> pd.DataFrame:
     if kind not in _REQUIRED:
         raise ValueError(f"kind must be one of {sorted(_REQUIRED)}, got {kind!r}")
 
-    encoding = "utf-8-sig" if kind == "stops" else "utf-8"
-    df = pd.read_csv(path, dtype=str, encoding=encoding, keep_default_na=False, na_values=[""])
+    # utf-8-sig strips the byte-order mark some exports start with.
+    df = pd.read_csv(path, dtype=str, encoding="utf-8-sig", keep_default_na=False, na_values=[""])
+    if kind == "crime":
+        df = _rename_columns(df, " ", "_")
     missing = [col for col in _REQUIRED[kind] if col not in df.columns]
     if missing:
         raise KeyError(f"{Path(path).name} is missing columns for kind={kind!r}: {missing}")
@@ -103,11 +202,19 @@ def load_raw(path: str | Path, kind: str) -> pd.DataFrame:
         df["lat"] = _coordinates(df["Latitude"], 90)
         df["lon"] = _coordinates(df["Longitude"], 180)
     else:
-        millis = pd.to_numeric(df["Occurred_Datetime"], errors="raise")
-        utc = pd.to_datetime(millis, unit="ms", utc=True)
-        df["local_datetime"] = utc.dt.tz_convert(LOCAL_TZ).dt.tz_localize(None)
-        df["lat"] = _coordinates(df["lat"], 90)
-        df["lon"] = _coordinates(df["lon"], 180)
+        df["local_datetime"] = to_local_datetime(df["Occurred_Datetime"])
+        if {"lat", "lon"} <= set(df.columns):
+            df["lat"] = _coordinates(df["lat"], 90)
+            df["lon"] = _coordinates(df["lon"], 180)
+        else:
+            warnings.warn(
+                f"{Path(path).name} has no lat/lon columns, so its crimes cannot be placed "
+                "in neighborhoods; use the cases_latlon layer for locations.",
+                UserWarning,
+                stacklevel=2,
+            )
+            df["lat"] = np.nan
+            df["lon"] = np.nan
     return df
 
 
