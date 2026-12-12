@@ -29,10 +29,15 @@ file called `test_functions.py` and pytest's default import mode cannot tell the
 
 ## Datasets
 
-Raw files live in `data/raw/`, which is not committed. To recreate them, run
-`python questions/q03_crime_vs_stops/get_data.py` from the repository root (it also
-fetches the Q4 files and prints each file's SHA-256). The BPD sources are live, so a
-new download can differ from the snapshot below.
+Raw files live in `data/raw/`, which is not committed. **The notebook downloads missing
+data automatically:** its data cell calls `get_data.ensure_raw`, which downloads any of the
+three files it reads that is missing from `data/raw/`, keeps the ones already there, and
+prints each file's SHA-256 check. So `make q03` works on a fresh clone or on Binder (it
+needs an internet connection the first time; about 12 MB in total). To download by hand,
+run `python questions/q03_crime_vs_stops/get_data.py` from the repository root; it also
+fetches the hub crime CSV used for the cross-check below (`--force` downloads everything
+again). Q4 has its own copy of the script. The BPD sources are live, so a new download can
+differ from the snapshot below; the hash check then reports "DIFFERS" instead of failing.
 
 All sources were found through the BPD Transparency Hub
 (<https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/search>) or the City of
