@@ -1,0 +1,5 @@
+comparison,hours,total_variation
+all stops vs collisions,all 24,0.18796255060758899
+all stops vs collisions,exclude 00 and renormalize,0.15874726693714503
+traffic stops vs collisions,all 24,0.2392016618386072
+traffic stops vs collisions,exclude 00 and renormalize,0.218035230102121

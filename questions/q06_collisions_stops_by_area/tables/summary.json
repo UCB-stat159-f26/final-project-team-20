@@ -1,0 +1,11 @@
+{
+  "n_beats": 14,
+  "pearson_r": 0.5216898155413419,
+  "spearman_rho": 0.585904505000135,
+  "leave_one_out_r_min": 0.4199273424212254,
+  "leave_one_out_r_max": 0.7171037228125081,
+  "assigned_collisions": 1645,
+  "assigned_traffic_stops": 5472,
+  "excluded_collisions": 36,
+  "excluded_traffic_stops": 110
+}

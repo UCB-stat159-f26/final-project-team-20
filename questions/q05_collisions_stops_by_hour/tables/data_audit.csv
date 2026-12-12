@@ -1,0 +1,10 @@
+measure,count
+source_collision_rows,1681
+source_stop_person_rows,10662
+Berkeley_stop_person_rows,10256
+distinct_Berkeley_stops,9985
+traffic_violation_stops,5582
+collision_missing_hour,0
+stop_timestamp_mismatches,0
+collision_hour_mismatches,0
+source_midnight_collisions,0
