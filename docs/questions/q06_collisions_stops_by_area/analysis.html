@@ -685,8 +685,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="ss">Tyler | Berkeley, 2021–2022</span></span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="ss">## Motivation and method</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="ss">Do areas with more recorded collisions also have more traffic-related stops? We assign the same 2021–2022 collision and stop events used in Q5 to the </span><span class="sc">{</span><span class="bu">len</span>(beat_ids)<span class="sc">}</span><span class="ss"> polygons in the supplied BPD Hub's published Police Beats layer (Balanced_Beats_V2, Sector field). The current polygons are fixed retrospective comparison areas, not verified historical patrol assignments. A stop is counted once per record ID and local timestamp, and is traffic-related if any person's primary reason is Traffic violation. No external datasets are used.</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="ss">## Question</span></span>
+<span class="ss"></span>
+<span class="ss">Do areas with more recorded collisions also have more traffic-related stops?</span>
+<span class="ss"></span>
+<span class="ss">## Motivation and method</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="ss">We assign the same 2021–2022 collision and stop events used in Q5 to the </span><span class="sc">{</span><span class="bu">len</span>(beat_ids)<span class="sc">}</span><span class="ss"> polygons in the supplied BPD Hub's published Police Beats layer (Balanced_Beats_V2, Sector field). The current polygons are fixed retrospective comparison areas, not verified historical patrol assignments. A stop is counted once per record ID and local timestamp, and is traffic-related if any person's primary reason is Traffic violation. No external datasets are used.</span></span>
 <span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="ss">## Coverage</span></span>
 <span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="sc">{</span>assigned_c<span class="sc">:,}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(collisions)<span class="sc">:,}</span><span class="ss"> collisions (</span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> assigned_c <span class="op">/</span> <span class="bu">len</span>(collisions)<span class="sc">:.1f}</span><span class="ss">%) and </span><span class="sc">{</span>assigned_s<span class="sc">:,}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(traffic_stops)<span class="sc">:,}</span><span class="ss"> traffic-violation stops (</span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> assigned_s <span class="op">/</span> <span class="bu">len</span>(traffic_stops)<span class="sc">:.1f}</span><span class="ss">%) fall in exactly one polygon. We exclude </span><span class="sc">{</span><span class="bu">len</span>(collisions) <span class="op">-</span> assigned_c<span class="sc">}</span><span class="ss"> collisions and </span><span class="sc">{</span><span class="bu">len</span>(traffic_stops) <span class="op">-</span> assigned_s<span class="sc">}</span><span class="ss"> traffic stops from geographic totals; the status breakdown is in `tables/geographic_coverage.csv`. Outside points are not forced into a nearby beat, and shared-boundary ambiguities are not double counted. Published stop coordinates are rounded, so assignments near boundaries remain uncertain.</span></span>
@@ -706,9 +710,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="q6-collisions-and-traffic-stops-by-area" class="level1 cell-output cell-output-display cell-output-markdown">
 <h1>Q6: Collisions and traffic stops by area</h1>
 <p>Tyler | Berkeley, 2021–2022</p>
+<section id="question" class="level2">
+<h2 class="anchored" data-anchor-id="question">Question</h2>
+<p>Do areas with more recorded collisions also have more traffic-related stops?</p>
+</section>
 <section id="motivation-and-method" class="level2">
 <h2 class="anchored" data-anchor-id="motivation-and-method">Motivation and method</h2>
-<p>Do areas with more recorded collisions also have more traffic-related stops? We assign the same 2021–2022 collision and stop events used in Q5 to the 14 polygons in the supplied BPD Hub’s published Police Beats layer (Balanced_Beats_V2, Sector field). The current polygons are fixed retrospective comparison areas, not verified historical patrol assignments. A stop is counted once per record ID and local timestamp, and is traffic-related if any person’s primary reason is Traffic violation. No external datasets are used.</p>
+<p>We assign the same 2021–2022 collision and stop events used in Q5 to the 14 polygons in the supplied BPD Hub’s published Police Beats layer (Balanced_Beats_V2, Sector field). The current polygons are fixed retrospective comparison areas, not verified historical patrol assignments. A stop is counted once per record ID and local timestamp, and is traffic-related if any person’s primary reason is Traffic violation. No external datasets are used.</p>
 </section>
 <section id="coverage" class="level2">
 <h2 class="anchored" data-anchor-id="coverage">Coverage</h2>

@@ -1,11 +1,13 @@
 # Q5: Collisions and stops by time of day
 
-## Question
-
 Tyler | Berkeley, 2021–2022
 
+## Question
+
+Do recorded collisions and stops occur at similar times?
+
 ## Method
-Do recorded collisions and stops occur at similar times? We compare each dataset's percentage of events by local hour. The supplied BPD Hub's collision layer and published October 2020–December 2023 stop CSV are the only event sources. The window is January 1, 2021 through December 31, 2022. Stop records are grouped by record ID and local timestamp to avoid counting multiple people in one stop as multiple stops; city must be Berkeley. Traffic-related stops have at least one person's primary reason recorded as Traffic violation.
+We compare each dataset's percentage of events by local hour. The supplied BPD Hub's collision layer and published October 2020–December 2023 stop CSV are the only event sources. The window is January 1, 2021 through December 31, 2022. Stop records are grouped by record ID and local timestamp to avoid counting multiple people in one stop as multiple stops; city must be Berkeley. Traffic-related stops have at least one person's primary reason recorded as Traffic violation.
 
 ## Findings
 There are 1,681 recorded collisions, 9,985 distinct Berkeley stops, and 5,582 traffic-violation stops. Collisions peak at 16:00–16:59 (135; 8.0%). All stops peak at 22:00–22:59 (674; 6.8%), as do traffic-violation stops (7.8% of that subset).

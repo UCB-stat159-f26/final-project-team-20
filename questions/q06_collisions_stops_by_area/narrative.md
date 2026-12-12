@@ -1,11 +1,13 @@
 # Q6: Collisions and traffic stops by area
 
-## Question
-
 Tyler | Berkeley, 2021–2022
 
+## Question
+
+Do areas with more recorded collisions also have more traffic-related stops?
+
 ## Method
-Do areas with more recorded collisions also have more traffic-related stops? We assign the same 2021–2022 collision and stop events used in Q5 to the 14 polygons in the supplied BPD Hub's published Police Beats layer (Balanced_Beats_V2, Sector field). The current polygons are fixed retrospective comparison areas, not verified historical patrol assignments. A stop is counted once per record ID and local timestamp, and is traffic-related if any person's primary reason is Traffic violation. No external datasets are used.
+We assign the same 2021–2022 collision and stop events used in Q5 to the 14 polygons in the supplied BPD Hub's published Police Beats layer (Balanced_Beats_V2, Sector field). The current polygons are fixed retrospective comparison areas, not verified historical patrol assignments. A stop is counted once per record ID and local timestamp, and is traffic-related if any person's primary reason is Traffic violation. No external datasets are used.
 
 ## Coverage
 1,645 of 1,681 collisions (97.9%) and 5,472 of 5,582 traffic-violation stops (98.0%) fall in exactly one polygon. We exclude 36 collisions and 110 traffic stops from geographic totals; the status breakdown is in `tables/geographic_coverage.csv`. Outside points are not forced into a nearby beat, and shared-boundary ambiguities are not double counted. Published stop coordinates are rounded, so assignments near boundaries remain uncertain.
