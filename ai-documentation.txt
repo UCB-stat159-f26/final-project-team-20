@@ -1,45 +1,109 @@
-STAT 159 final project: how our group used AI companions
+AI Documentation — Stat 159 Final Project, Team 20
+===================================================
 
-Each member adds their own section. Teammate sections go below.
+This file records how each team member used AI tools (ChatGPT, Claude,
+Copilot, etc.) while working on this project. Each person adds their own
+entries as they go.
 
-LUKAS
+For each entry, include:
+  - Tool used
+  - What you used it for
+  - What you changed, checked, or wrote yourself
 
-TOOLS USED
 
-I used Claude in chat (claude.ai) and Cursor's coding agent.
+---------------------------------------------------
+Gerald Liu
+---------------------------------------------------
+Tool: Claude (Anthropic)
 
-In Claude I planned the project, interpreted the assignment, broke the work into phases, and wrote the prompts I gave to Cursor. It drafted my contributions and reflection, and I edited that draft. I also used it when I reviewed results.
+How I used it:
+- Brainstorming and planning: narrowing our question list to Q1 and Q2,
+  sharpening their hypotheses, and turning instructions.md into a
+  checklist.
+- Data checks: locating the crime dataset on the Transparency Hub
+  ("Berkeley PD Cases 2016 to Current") and spotting that timestamps are
+  in UTC and that the Cases file has one row per charge.
+- Code drafts: Claude drafted the Q1 and Q2 functions, tests, notebook
+  cells and narrative text, with an explanation of each piece.
 
-WHAT THE AI GENERATED
+What I did myself:
+- Built the analysis step by step: added one function at a time, read
+  and audited each one, and ran pytest after every step before
+  committing (24+ commits, each with a description of what I checked).
+- Caught and fixed problems along the way: a truncated paste and an
+  unsaved function (both caught by my test runs), a pandas deprecation
+  warning (dt.dayofweek -> dt.day_of_week), a notebook running on the
+  wrong kernel, a save conflict with make, and a mixed-up commit that I
+  split with git reset --soft.
+- Verified reproducibility: re-ran make q01 and make q02 on my laptop
+  and confirmed every result matched exactly.
+- Managed the work on GitHub: opened issues for Q1, Q2 and a team-wide
+  pytest bug, used a feature branch, opened a PR and requested review,
+  and kept this shared file in its own PR.
+- Wrote my personal reflection and documented troubleshooting tips in
+  the Q2 README.
 
-- Folder structure, README stubs, the per-question layout, Makefile, environment.yml (env name stat159-final), and pytest.ini.
-- audit/00_data_audit.ipynb and audit/audit_summary.md.
-- functions.py and test_functions.py for Q7 and Q8.
-- Both analysis.ipynb notebooks, their figures and tables, and the first drafts of both narrative.md files.
 
-WHAT I DID
+---------------------------------------------------
+Lukas Tien
+---------------------------------------------------
+Tool: Claude (Anthropic, chat) and Cursor (AI coding agent)
 
-With my team I set the question scope, chose the Calls for Service, Cases, and Collision files, and confirmed January 2021 through June 2026. I confirmed that Q7 counts distinct case numbers, not arrests and not statute rows. I decided which results to report, ran the code, rewrote both narratives, and wrote the final contributions and reflections.
+How I used it:
+- Planning: Claude helped me interpret the assignment, break the work
+  into phases, and write the prompts I gave to Cursor. It also drafted
+  my contributions and reflection, which I edited, and helped me
+  review results.
+- Code and files: Cursor generated the folder structure, README stubs,
+  Makefile, environment.yml, and pytest.ini; the data audit notebook
+  and audit summary; functions.py and test_functions.py for Q7 and Q8;
+  both analysis notebooks with their figures and tables; and first
+  drafts of both narrative.md files.
 
-HOW I CHECKED IT
+What I did myself:
+- With my team, set the scope of Q7 and Q8, chose the Calls for
+  Service, Cases, and Collision files, and confirmed the window of
+  January 2021 through June 2026. Confirmed that Q7 counts distinct
+  case numbers, not arrests and not statute rows.
+- Ran the code and tests myself (pytest in the stat159-final
+  environment) and re-ran both notebooks from top to bottom.
+- Checked the results against the data: in the window, 3 of 336,730
+  calls and 12 of 4,577 collisions have no street.
+- Caught a street-name problem: the first rule turned bare "MLK" into
+  "MARTIN LUTHER KING JR" with no WAY, which split 60 collisions off
+  the real street. I had it mapped to "MARTIN LUTHER KING JR WAY",
+  added a test, and kept King Street separate (commit fbb74f3). After
+  the re-run, that street has 366 collision mentions.
+- Reviewed other AI choices: the audit rejects latitude 37.85 because
+  it would flag South Berkeley crossings such as Adeline and Harmon
+  (the cutoff used is 37.83); the Q8 notebook does not send the
+  collision Date through to_pacific_month, because a naive midnight
+  would fall on the previous Pacific day; and the street normalizer
+  keeps BERKELEY WAY and will not split a stem shorter than five
+  letters, so HEARST and OXFORD stay intact (tests cover Hearst,
+  Berkeley Way, and King Street).
+- Replaced the Q7 findings that were committed as TODO with the real
+  Spearman results, and wrote cautions into the narratives: a
+  correlation is not a cause (Q7) and street counts are not adjusted
+  for street length or traffic (Q8).
+- Hit a pytest problem: every question folder has a file named
+  test_functions.py and pytest.ini sets no import mode, so collecting
+  the whole questions folder fails. I ran tests with
+  --import-mode=importlib and flagged the fix to the team.
+- Wrote my final narratives, contributions, and personal reflection.
 
-In the window, the Q8 notebook reports 3 of 336,730 calls and 12 of 4,577 collisions with no street.
 
-The first committed rule turned bare "MLK" into "MARTIN LUTHER KING JR" with no WAY and split those collisions off the real street. My reflection says that hid 60 collisions. I had it mapped to "MARTIN LUTHER KING JR WAY", added a test, and kept King Street separate (commit fbb74f3). After the re-run, that street has 366 collision mentions.
+---------------------------------------------------
+[Teammate name]
+---------------------------------------------------
+Tool:
 
-The Q7 narrative says a surviving correlation is not a cause. The Q8 narrative says the counts are not adjusted for street length or traffic.
+-
 
-WHAT I CHANGED OR REJECTED
 
-- The audit rejects latitude 37.85. It would flag South Berkeley crossings such as Adeline and Harmon. The cutoff used is 37.83.
-- The Q8 notebook does not send collision Date through to_pacific_month. A naive midnight would fall on the previous Pacific day.
-- The normalizer keeps BERKELEY WAY and will not split a stem shorter than five letters, so HEARST and OXFORD stay intact. Tests check Hearst, Berkeley Way, and King Street.
-- The Q7 findings were committed as TODO. I replaced them with the Spearman results.
+---------------------------------------------------
+[Teammate name]
+---------------------------------------------------
+Tool:
 
-LIMITS
-
-A shorter street rule mishandles those names. That broken draft was never its own commit.
-
-Every question folder has test_functions.py, and pytest.ini sets no import mode, so collecting the whole questions folder fails. I hit that.
-
-TEAMMATE SECTIONS GO BELOW
+-
