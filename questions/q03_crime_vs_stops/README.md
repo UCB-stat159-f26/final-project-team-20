@@ -46,6 +46,25 @@ Berkeley's ArcGIS account. Download dates are UTC.
 Row counts include every row in the file. The stop CSV has 57 named columns plus one
 blank trailing column. The crime CSV's first column is an unnamed row index.
 
+### Which crime files `load_raw(path, "crime")` accepts
+
+The BPD cases table comes in several exports with different column spellings and time
+formats. `load_raw` maps them to the same columns (`Case_Number`, `Occurred_Datetime`,
+`Block_Address`, ...) and converts every time to America/Los_Angeles local time:
+
+| File | Column names | `Occurred_Datetime` stored as | Has `lat`/`lon` |
+| --- | --- | --- | --- |
+| `berkeley_pd_cases_latlon_2024_current.csv` (used in the analysis) | `Case_Number` | UTC milliseconds, e.g. `1796719140000` | yes |
+| `Berkeley_PD_Cases_2016_to_Current.csv` (the team's common file) | `Case_Number` | UTC text, e.g. `2026/12/08 08:39:00+00` | no |
+| `berkeley_pd_cases_2016_current.csv` (hub CSV) | `Case Number` | local text, e.g. `2026-12-08 00:39:00` | no |
+
+All three give the same local time for the same case: 2026-00054436 occurred at
+2026-12-08 00:39 Berkeley time. On 2026-12-11, 24,588 of the 24,589 cases found in all
+three files matched exactly; the one exception looks like a record edited between
+snapshots. Files without `lat`/`lon` load with empty coordinates and a warning, because
+those crimes cannot be placed in a neighborhood. That is why the analysis uses
+`cases_latlon`. The stop file has a single layout.
+
 ## Data decisions
 
 - **Window.** 2024-01-01 to 2026-05-26 inclusive, in America/Los_Angeles local dates.
