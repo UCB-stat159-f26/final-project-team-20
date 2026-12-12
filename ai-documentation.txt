@@ -45,6 +45,55 @@ What I did myself:
 
 
 ---------------------------------------------------
+Lukas Tien
+---------------------------------------------------
+Tool: Claude (Anthropic, chat) and Cursor (AI coding agent)
+
+How I used it:
+- Planning: Claude helped me interpret the assignment, break the work
+  into phases, and write the prompts I gave to Cursor. It also drafted
+  my contributions and reflection, which I edited, and helped me
+  review results.
+- Code and files: Cursor generated the folder structure, README stubs,
+  Makefile, environment.yml, and pytest.ini; the data audit notebook
+  and audit summary; functions.py and test_functions.py for Q7 and Q8;
+  both analysis notebooks with their figures and tables; and first
+  drafts of both narrative.md files.
+
+What I did myself:
+- With my team, set the scope of Q7 and Q8, chose the Calls for
+  Service, Cases, and Collision files, and confirmed the window of
+  January 2021 through June 2026. Confirmed that Q7 counts distinct
+  case numbers, not arrests and not statute rows.
+- Ran the code and tests myself (pytest in the stat159-final
+  environment) and re-ran both notebooks from top to bottom.
+- Checked the results against the data: in the window, 3 of 336,730
+  calls and 12 of 4,577 collisions have no street.
+- Caught a street-name problem: the first rule turned bare "MLK" into
+  "MARTIN LUTHER KING JR" with no WAY, which split 60 collisions off
+  the real street. I had it mapped to "MARTIN LUTHER KING JR WAY",
+  added a test, and kept King Street separate (commit fbb74f3). After
+  the re-run, that street has 366 collision mentions.
+- Reviewed other AI choices: the audit rejects latitude 37.85 because
+  it would flag South Berkeley crossings such as Adeline and Harmon
+  (the cutoff used is 37.83); the Q8 notebook does not send the
+  collision Date through to_pacific_month, because a naive midnight
+  would fall on the previous Pacific day; and the street normalizer
+  keeps BERKELEY WAY and will not split a stem shorter than five
+  letters, so HEARST and OXFORD stay intact (tests cover Hearst,
+  Berkeley Way, and King Street).
+- Replaced the Q7 findings that were committed as TODO with the real
+  Spearman results, and wrote cautions into the narratives: a
+  correlation is not a cause (Q7) and street counts are not adjusted
+  for street length or traffic (Q8).
+- Hit a pytest problem: every question folder has a file named
+  test_functions.py and pytest.ini sets no import mode, so collecting
+  the whole questions folder fails. I ran tests with
+  --import-mode=importlib and flagged the fix to the team.
+- Wrote my final narratives, contributions, and personal reflection.
+
+
+---------------------------------------------------
 [Teammate name]
 ---------------------------------------------------
 Tool:
