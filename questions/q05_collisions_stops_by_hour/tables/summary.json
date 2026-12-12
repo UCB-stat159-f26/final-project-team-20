@@ -1,0 +1,24 @@
+{
+  "collision_events": 1681,
+  "stop_events": 9985,
+  "traffic_stop_events": 5582,
+  "peaks": {
+    "collisions": {
+      "hour": 16,
+      "count": 135,
+      "share_pct": 8.030933967876264
+    },
+    "stops": {
+      "hour": 22,
+      "count": 674,
+      "share_pct": 6.750125187781672
+    },
+    "traffic_stops": {
+      "hour": 22,
+      "count": 435,
+      "share_pct": 7.7929057685417416
+    }
+  },
+  "all_stop_total_variation": 0.18796255060758899,
+  "all_stop_total_variation_without_midnight": 0.15874726693714503
+}
