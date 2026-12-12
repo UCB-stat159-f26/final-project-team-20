@@ -42,8 +42,7 @@ What I did myself:
 ---------------------------------------------------
 Kassem Lim
 ---------------------------------------------------
-Tool: Claude Code (Anthropic, coding agent in VS Code) and Claude
-(Anthropic, chat on claude.ai)
+Tool: Claude Code and Claude
 
 How I used it:
 - Claude Code implemented my Q3 and Q4 work: it downloaded and
