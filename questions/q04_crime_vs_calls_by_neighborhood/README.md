@@ -29,10 +29,18 @@ file called `test_functions.py` and pytest's default import mode cannot tell the
 
 ## Datasets
 
-Raw files live in `data/raw/`, which is not committed. To recreate them, run
-`python questions/q03_crime_vs_stops/get_data.py` from the repository root (one script
-fetches the files for both Q3 and Q4 and prints each file's SHA-256). The BPD sources are
-live, so a new download can differ from the snapshot below. Download dates are UTC.
+Raw files live in `data/raw/`, which is not committed. **The notebook downloads missing
+data automatically:** its data cell calls `get_data.ensure_raw` from this folder's own
+`get_data.py` (a copy of Q3's, so Q4 does not depend on the Q3 folder). It downloads any of
+the three files it reads that is missing from `data/raw/`, keeps the ones already there, and
+prints each file's SHA-256 check. So `make q04` works on a fresh clone or on Binder (it needs
+an internet connection the first time; about 67 MB in total, mostly the calls file). To
+download by hand, run `python questions/q04_crime_vs_calls_by_neighborhood/get_data.py` from
+the repository root (`--force` downloads everything again). The hub crime CSV
+(`berkeley_pd_cases_2016_current.csv`) is not read by the notebook and is not downloaded
+automatically; it is listed below only for the file comparison. The BPD sources are live, so
+a new download can differ from the snapshot below; the hash check then reports "DIFFERS"
+instead of failing. Download dates are UTC.
 
 | File in `data/raw/` | Source | Downloaded | Rows x columns | SHA-256 |
 | --- | --- | --- | --- | --- |
