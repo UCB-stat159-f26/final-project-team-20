@@ -6,9 +6,10 @@ crime files, restrict them to the shared date window, place crime points in
 neighborhoods, give each call a neighborhood through its block address, count
 records per neighborhood and compute call-to-crime ratios.
 
-This module is self-contained. A few generic helpers (``filter_to_window``,
-``load_neighborhoods``, ``assign_neighborhood``, ``counts_by_area``,
-``merge_area_counts``, ``area_correlation``) are deliberately identical copies of
+This module is self-contained. A few generic helpers (``to_local_datetime``,
+``_rename_columns``, ``filter_to_window``, ``load_neighborhoods``,
+``assign_neighborhood``, ``counts_by_area``, ``merge_area_counts``,
+``area_correlation``) are deliberately identical copies of
 the ones in ``questions/q03_crime_vs_stops/functions.py``, so each question
 folder can run on its own. Shared loaders and the random seed live in
 ``src.common``.
@@ -36,14 +37,99 @@ COMMUNITY_SOURCES = ("Telephone", "911 Call", "OnLine")
 # Columns each raw file must contain, by ``kind`` (see ``load_raw``).
 _REQUIRED = {
     "calls": ["Incident Number", "CreateDatetime", "Source", "Block Address"],
-    "crime": ["Case_Number", "Occurred_Datetime", "Block_Address", "lat", "lon"],
+    "crime": ["Case_Number", "Occurred_Datetime", "Block_Address"],
 }
+
+# A clock time followed by a UTC offset such as "Z", "+00", "-08:00" or "-0800".
+_OFFSET_PATTERN = r"\d:\d{2}(?::\d{2}(?:\.\d+)?)?\s*(?:Z|[+-]\d{2}(?::?\d{2})?)$"
 
 
 def _coordinates(values: pd.Series, limit: float) -> pd.Series:
     """Convert coordinate strings to floats; out-of-range values become NaN."""
     numbers = pd.to_numeric(values, errors="coerce")
     return numbers.where(numbers.abs() <= limit)
+
+
+def _rename_columns(df: pd.DataFrame, old: str, new: str) -> pd.DataFrame:
+    """Replace ``old`` with ``new`` in column names, e.g. "Case Number" -> "Case_Number".
+
+    Different exports of the same BPD table spell column names with spaces or
+    with underscores. Unnamed index columns and names whose new spelling
+    already exists are left alone.
+    """
+    rename = {
+        col: col.replace(old, new)
+        for col in df.columns
+        if old in col and not col.startswith("Unnamed") and col.replace(old, new) not in df.columns
+    }
+    return df.rename(columns=rename)
+
+
+def to_local_datetime(values: pd.Series, tz: str = LOCAL_TZ) -> pd.Series:
+    """Parse BPD timestamp text into tz-naive local time.
+
+    BPD exports store the same moment in different ways. The format is
+    detected from the values, and all non-blank values must share one format:
+
+    - whole numbers: milliseconds since 1970-01-01 UTC (``cases_latlon``
+      layer, e.g. ``1796719140000``);
+    - text with a UTC offset: ``2026-12-09 05:41:45-08:00`` (Open Data hub
+      CSV) or ``2026/12/08 08:39:00+00`` (ArcGIS feature-service CSV, which
+      stores UTC);
+    - text without an offset: assumed to be local time already (Open Data hub
+      crime CSV, e.g. ``2026-12-08 00:39:00``).
+
+    Dates may use ``-`` or ``/`` between year, month and day (year first).
+
+    Parameters
+    ----------
+    values : pandas.Series
+        Timestamp text (or numbers). Blank and missing values become NaT.
+    tz : str, default "America/Los_Angeles"
+        Local time zone to convert to.
+
+    Returns
+    -------
+    pandas.Series
+        tz-naive datetime64 values in ``tz``, with the index of ``values``.
+
+    Raises
+    ------
+    ValueError
+        If the values mix formats, or a value cannot be parsed.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> to_local_datetime(pd.Series(["2026/12/08 08:39:00+00"])).iloc[0]
+    Timestamp('2026-12-08 00:39:00')
+    >>> to_local_datetime(pd.Series(["1796719140000"])).iloc[0]
+    Timestamp('2026-12-08 00:39:00')
+    """
+    text = pd.Series(values, dtype="string").str.strip()
+    text = text.mask(text == "")
+    present = text.dropna()
+    if present.empty:
+        return pd.Series(pd.NaT, index=text.index, dtype="datetime64[ns]")
+
+    is_millis = present.str.fullmatch(r"-?\d+")
+    has_offset = present.str.contains(_OFFSET_PATTERN, regex=True)
+    if is_millis.all():
+        millis = pd.to_numeric(text, errors="raise").astype("float64")
+        stamps = pd.to_datetime(millis, unit="ms", utc=True)
+    elif has_offset.all():
+        iso = text.str.replace("/", "-", regex=False)
+        iso = iso.str.replace(r"([+-]\d{2})$", r"\1:00", regex=True)  # "+00" -> "+00:00"
+        stamps = pd.to_datetime(iso, utc=True, format="ISO8601", errors="raise")
+    elif not (is_millis | has_offset).any():
+        iso = text.str.replace("/", "-", regex=False)
+        return pd.to_datetime(iso, format="ISO8601", errors="raise")
+    else:
+        raise ValueError(
+            "timestamps mix formats (epoch milliseconds, with UTC offset, without offset); "
+            f"first value: {present.iloc[0]!r}"
+        )
+    return stamps.dt.tz_convert(tz).dt.tz_localize(None)
 
 
 def normalize_block_address(addresses: pd.Series) -> pd.Series:
@@ -109,17 +195,33 @@ def load_raw(path: str | Path, kind: str) -> pd.DataFrame:
     path : str or pathlib.Path
         Location of the CSV file.
     kind : {"calls", "crime"}
-        - ``"calls"``: "Berkeley PD Calls for Service (2019 - Current, CSV)".
-          ``CreateDatetime`` is ISO 8601 with a UTC offset
-          (e.g. ``2026-12-09 05:41:45-08:00``); missing values become NaT.
-        - ``"crime"``: the BPD ``cases_latlon`` layer saved as CSV.
-          ``Occurred_Datetime`` holds milliseconds since 1970-01-01 UTC and is
-          converted to local time.
+        - ``"calls"``: any export of "Berkeley PD Calls for Service". Column
+          names may use spaces (``Incident Number``, hub CSV
+          ``berkeley_pd_calls_for_service_2019_current.csv``) or underscores
+          (``Incident_Number``, the team's ``callsforservice_csv.csv``);
+          underscores are changed to spaces. ``CreateDatetime`` is parsed by
+          ``to_local_datetime``: ``2026-12-09 05:41:45-08:00`` (hub) and
+          ``2026/12/09 13:41:45+00`` (team, UTC) give the same local time.
+          Missing values become NaT.
+        - ``"crime"``: any export of the BPD cases table. Column names may use
+          spaces or underscores; spaces are changed to underscores.
+          ``Occurred_Datetime`` is parsed by ``to_local_datetime``. Accepted
+          files: the ``cases_latlon`` layer (used in the analysis), the team's
+          ``Berkeley_PD_Cases_2016_to_Current.csv`` and the hub's
+          ``berkeley_pd_cases_2016_current.csv``. Only ``cases_latlon`` has
+          ``lat``/``lon``; for the others both are NaN and a warning says the
+          rows cannot be placed on the map (nor used to build the block
+          lookup).
 
     Returns
     -------
     pandas.DataFrame
         One row per row of the file, with the added columns.
+
+    Warns
+    -----
+    UserWarning
+        For ``"crime"``, if the file has no ``lat``/``lon`` columns.
 
     Raises
     ------
@@ -140,22 +242,32 @@ def load_raw(path: str | Path, kind: str) -> pd.DataFrame:
     if kind not in _REQUIRED:
         raise ValueError(f"kind must be 'calls' or 'crime', got {kind!r}")
 
-    df = pd.read_csv(path, dtype=str, keep_default_na=False, na_values=[""])
+    # utf-8-sig strips the byte-order mark some exports start with.
+    df = pd.read_csv(path, dtype=str, encoding="utf-8-sig", keep_default_na=False, na_values=[""])
+    df = _rename_columns(df, "_", " ") if kind == "calls" else _rename_columns(df, " ", "_")
     missing = [col for col in _REQUIRED[kind] if col not in df.columns]
     if missing:
         raise KeyError(f"{Path(path).name} is missing columns for kind={kind!r}: {missing}")
 
     if kind == "calls":
-        stamps = pd.to_datetime(df["CreateDatetime"], utc=True, format="ISO8601", errors="raise")
+        df["local_datetime"] = to_local_datetime(df["CreateDatetime"])
         df["block_key"] = normalize_block_address(df["Block Address"])
         df["is_community"] = df["Source"].isin(COMMUNITY_SOURCES)
     else:
-        millis = pd.to_numeric(df["Occurred_Datetime"], errors="raise")
-        stamps = pd.to_datetime(millis, unit="ms", utc=True)
+        df["local_datetime"] = to_local_datetime(df["Occurred_Datetime"])
         df["block_key"] = normalize_block_address(df["Block_Address"])
-        df["lat"] = _coordinates(df["lat"], 90)
-        df["lon"] = _coordinates(df["lon"], 180)
-    df["local_datetime"] = stamps.dt.tz_convert(LOCAL_TZ).dt.tz_localize(None)
+        if {"lat", "lon"} <= set(df.columns):
+            df["lat"] = _coordinates(df["lat"], 90)
+            df["lon"] = _coordinates(df["lon"], 180)
+        else:
+            warnings.warn(
+                f"{Path(path).name} has no lat/lon columns, so its crimes cannot be placed "
+                "in neighborhoods; use the cases_latlon layer for locations.",
+                UserWarning,
+                stacklevel=2,
+            )
+            df["lat"] = np.nan
+            df["lon"] = np.nan
     return df
 
 

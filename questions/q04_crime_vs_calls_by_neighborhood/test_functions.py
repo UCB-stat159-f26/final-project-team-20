@@ -100,6 +100,68 @@ def test_load_raw_crime_adds_block_key(tmp_path) -> None:
     assert df["local_datetime"].iloc[0] == pd.Timestamp("2024-01-01 00:00")
 
 
+# CALLS_CSV as the team's feature-service export (callsforservice_csv.csv):
+# BOM, underscore names, UTC text with "+00", ObjectId at the end.
+TEAM_CALLS_CSV = (
+    "﻿Incident_Number,CreateDatetime,Call_Type,Source,Block_Address,City,ZIP_Code,ObjectId\n"
+    "2024-00000001,2024/01/01 08:30:00+00,CFS 415 - Disturbance,911 Call,2600   SHATTUCK AVE,BERKELEY,94704,1\n"
+    "2024-00000002,2024/07/01 13:00:00+00,CFS T - Traffic Stop,Officer Initiated,"
+    "UNIVERSITY AVE  &  6TH ST,BERKELEY,94710,2\n"
+    "2024-00000003,,CFS 484 - Theft,OnLine,1900 SHATTUCK AVE,BERKELEY,94704,3\n"
+)
+
+
+def test_load_raw_calls_team_export_matches_hub_export(tmp_path) -> None:
+    hub = functions.load_raw(_write(tmp_path, "berkeley_pd_calls.csv", CALLS_CSV), "calls")
+    team = functions.load_raw(_write(tmp_path, "callsforservice_csv.csv", TEAM_CALLS_CSV), "calls")
+    assert {"Incident Number", "Call Type", "Block Address", "ZIP Code"} <= set(team.columns)
+    for col in ["Incident Number", "Call Type", "Source", "ZIP Code", "local_datetime", "block_key", "is_community"]:
+        pd.testing.assert_series_equal(team[col], hub[col], check_dtype=False)
+
+
+def test_load_raw_crime_without_coordinates_warns(tmp_path) -> None:
+    text = (
+        "﻿Case_Number,Occurred_Datetime,Block_Address,ObjectId\n"
+        "2024-00000001,2024/01/01 08:00:00+00,6TH ST  &  UNIVERSITY AVE,1\n"
+    )
+    with pytest.warns(UserWarning, match="lat/lon"):
+        df = functions.load_raw(_write(tmp_path, "Berkeley_PD_Cases_2016_to_Current.csv", text), "crime")
+    assert df["local_datetime"].iloc[0] == pd.Timestamp("2024-01-01 00:00")
+    assert df["block_key"].tolist() == ["6TH ST & UNIVERSITY AVE"]
+    assert df["lat"].isna().all() and df["lon"].isna().all()
+
+
+def test_load_raw_crime_accepts_hub_spaced_names_and_local_time(tmp_path) -> None:
+    text = ",Case Number,Occurred Datetime,Block Address\n5,2024-00000001,2024-06-30 17:00:00,1900 SHATTUCK AVE\n"
+    with pytest.warns(UserWarning, match="lat/lon"):
+        df = functions.load_raw(_write(tmp_path, "berkeley_pd_cases_2016_current.csv", text), "crime")
+    assert df["Case_Number"].tolist() == ["2024-00000001"]
+    assert df["local_datetime"].iloc[0] == pd.Timestamp("2024-06-30 17:00")
+
+
+def test_to_local_datetime_same_moment_in_every_format() -> None:
+    # Call 2026-00054601 as stored by the hub CSV and the feature service.
+    for text in ["2026-12-09 05:41:45-08:00", "2026/12/09 13:41:45+00", "1796823705000", "2026-12-09 05:41:45"]:
+        out = functions.to_local_datetime(pd.Series([text]))
+        assert out.iloc[0] == pd.Timestamp("2026-12-09 05:41:45"), text
+        assert out.dt.tz is None
+
+
+def test_to_local_datetime_daylight_saving_blanks_and_empty() -> None:
+    out = functions.to_local_datetime(pd.Series(["2025/07/16 06:20:11+00", "", None], index=[4, 5, 6]))
+    assert out.index.tolist() == [4, 5, 6]
+    assert out.iloc[0] == pd.Timestamp("2025-07-15 23:20:11")  # PDT, UTC-7
+    assert out.iloc[1:].isna().all()
+    assert functions.to_local_datetime(pd.Series([], dtype=str)).empty
+
+
+def test_to_local_datetime_rejects_mixed_or_bad_values() -> None:
+    with pytest.raises(ValueError, match="mix"):
+        functions.to_local_datetime(pd.Series(["2026/12/09 13:41:45+00", "1796823705000"]))
+    with pytest.raises(ValueError):
+        functions.to_local_datetime(pd.Series(["not a date"]))
+
+
 def test_load_raw_errors(tmp_path) -> None:
     with pytest.raises(ValueError, match="kind"):
         functions.load_raw(_write(tmp_path, "c.csv", CALLS_CSV), "stops")
