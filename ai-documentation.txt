@@ -1,14 +1,9 @@
 AI Documentation — Stat 159 Final Project, Team 20
 ===================================================
 
-This file records how each team member used AI tools (ChatGPT, Claude,
-Copilot, etc.) while working on this project. Each person adds their own
-entries as they go.
-
-For each entry, include:
-  - Tool used
-  - What you used it for
-  - What you changed, checked, or wrote yourself
+This file records how each team member used AI tools while working on
+this project. The sections are in the same order as the questions:
+Gerald, Kassem, Tyler, Lukas.
 
 
 ---------------------------------------------------
@@ -42,6 +37,34 @@ What I did myself:
   and kept this shared file in its own PR.
 - Wrote my personal reflection and documented troubleshooting tips in
   the Q2 README.
+
+
+---------------------------------------------------
+Kassem Lim
+---------------------------------------------------
+Tool:
+
+PLACEHOLDER: Kassem has not added a section yet.
+
+How I used it:
+
+PLACEHOLDER: Kassem has not added a section yet.
+
+What I did myself:
+
+PLACEHOLDER: Kassem has not added a section yet.
+
+
+---------------------------------------------------
+Tyler
+---------------------------------------------------
+Tool: Codex
+
+How I used it:
+I used Codex to help develop the Python code and analysis for Q5 and Q6. This included coding frameworks for cleaning and grouping the BPD records, identifying syntax errors, and debugging the notebooks. Codex also helped create the hourly plots, geographic comparisons, summary tables, and written discussion of the results. AI assistance included checking the data sources against the assignment's Transparency Hub, writing function tests, and rerunning the notebooks to verify that the saved results could be reproduced from the data.
+
+What I did myself:
+My personal reflection was based on my own experience and lightly edited for clarity.
 
 
 ---------------------------------------------------
@@ -91,19 +114,3 @@ What I did myself:
   the whole questions folder fails. I ran tests with
   --import-mode=importlib and flagged the fix to the team.
 - Wrote my final narratives, contributions, and personal reflection.
-
-
----------------------------------------------------
-[Teammate name]
----------------------------------------------------
-Tool:
-
--
-
-
----------------------------------------------------
-[Teammate name]
----------------------------------------------------
-Tool:
-
--

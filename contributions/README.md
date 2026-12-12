@@ -1,9 +1,8 @@
 # Contributions
 
-Each person edits only their own file in this folder. At the end we
-combine them.
+Each person edits only their own file. Every file uses the same headings: What I did, then Personal reflections.
 
-- Gerald: `gerald.md`
-- Kassem: `kassem.md`
-- Tyler: `tyler.md`
-- Lukas: `lukas.md`
+- Gerald Liu (Q1, Q2): `gerald.md`
+- Kassem Lim (Q3, Q4): `kassem.md`
+- Tyler (Q5, Q6): `tyler.md`
+- Lukas (Q7, Q8): `lukas.md`
