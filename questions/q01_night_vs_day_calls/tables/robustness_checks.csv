@@ -1,0 +1,3 @@
+check,call types compared,rank correlation with main result,top 5 most nocturnal
+Drop officer-initiated calls,36,0.979,"415E - Noise Disturbance, LDRPT - Loud Report, SUSCIR - Susp. Circ., 1033A - Audible Alarm, 415F - Family Disturbance"
+Night = 10pm-6am,43,0.963,"415E - Noise Disturbance, LDRPT - Loud Report, 1196 - Suspicoius Vehicle, 1033A - Audible Alarm, SUSCIR - Susp. Circ."
