@@ -18,10 +18,14 @@ These notes cover both of my questions:
   - Crime is counted as distinct `Case_Number`, stops as distinct `LEA_Record_ID`, calls as
     `Incident Number`.
 - **Functions and tests.** Each question's `functions.py` has documented functions (NumPy-style
-  docstrings) with tests in `test_functions.py`: 34 tests for Q3, 44 for Q4. Q4 is
-  self-contained. Its generic helpers (`filter_to_window`, `load_neighborhoods`,
-  `assign_neighborhood`, `counts_by_area`, `merge_area_counts`, `area_correlation`) are copies
-  of Q3's, so the folders do not import from each other.
+  docstrings) with tests in `test_functions.py`: 40 tests for Q3, 50 for Q4. Q4 is
+  self-contained. Its generic helpers (`to_local_datetime`, `filter_to_window`,
+  `load_neighborhoods`, `assign_neighborhood`, `counts_by_area`, `merge_area_counts`,
+  `area_correlation`) are copies of Q3's, so the folders do not import from each other.
+- **Team file formats.** Both `load_raw` functions also read the team's common files
+  (`callsforservice_csv.csv`, `Berkeley_PD_Cases_2016_to_Current.csv`): underscore or space
+  column names, BOM, and UTC text times such as `2025/05/11 06:00:00+00`. See each README's
+  "Which files `load_raw` accepts".
 - **Notebooks.** Both `analysis.ipynb` files run top to bottom with `make q03` / `make q04`.
   - Row-level cleaned files go to `data/processed/q03/` and `data/processed/q04/` (not
     committed) and are reused while they are newer than their inputs.
@@ -106,6 +110,26 @@ I did not edit these files; they belong to the group or to their owners.
 7. **`Makefile` (optional).** `make q03` / `make q04` fail on a fresh clone until the raw data
    are downloaded. A `data` target that runs `get_data.py`, or a shared download script, would
    help. `make all` would also need the raw files.
+
+## Notes for the main report
+
+- **Date window.** Q3 and Q4 use 2024-01-01 to 2026-05-26 (local dates). That differs from
+  the team's common window (January 2021 to June 2026, see Lukas's `audit/audit_summary.md`). Stop
+  data only starts in 2024, so Q3 cannot use the earlier years. Q4 uses the same window as Q3
+  so the two neighborhood comparisons cover the same period. The main report should say that
+  each question uses its own window and name it in each section, not imply one window for
+  the whole report.
+- **Time zones (checked against the audit and Q1's `parse_bpd_datetime`).** The team's
+  feature-service exports store `CreateDatetime` and `Occurred_Datetime` in UTC (`+00`), so
+  converting them to America/Los_Angeles is correct. My files were already handled
+  correctly:
+  - the hub calls CSV carries its own `-08:00`/`-07:00` offset;
+  - `cases_latlon` stores UTC milliseconds;
+  - the hub cases CSV (`berkeley_pd_cases_2016_current.csv`) is already in local time.
+
+  For example, case 2026-00054436 is `2026/12/08 08:39:00+00` in the team file,
+  `1796719140000` in `cases_latlon` and `2026-12-08 00:39:00` in the hub CSV: all three are
+  00:39 Berkeley time. No Q3/Q4 result changed.
 
 ## Open questions for the team
 
