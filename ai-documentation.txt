@@ -42,17 +42,44 @@ What I did myself:
 ---------------------------------------------------
 Kassem Lim
 ---------------------------------------------------
-Tool:
-
-PLACEHOLDER: Kassem has not added a section yet.
+Tool: Claude Code (Anthropic, coding agent in VS Code) and Claude
+(Anthropic, chat on claude.ai)
 
 How I used it:
-
-PLACEHOLDER: Kassem has not added a section yet.
+- Claude Code implemented my Q3 and Q4 work: it downloaded and
+  inspected the data, wrote the functions and tests, built the
+  notebooks, figures and tables, drafted the READMEs, HANDOFF.md and
+  first versions of both narratives, ran the checks and made the
+  commits on my branch.
+- I used Claude in a chat to plan the steps, write my prompts to
+  Claude Code, weigh the options at each decision point (it also gave
+  recommendations), and review Claude Code's summaries.
 
 What I did myself:
-
-PLACEHOLDER: Kassem has not added a section yet.
+- Made the analysis decisions at each checkpoint, choosing among the
+  options Claude Code laid out: the 24 City of Berkeley neighborhoods
+  as the common unit, since ZIP codes give only about 9 areas, too few
+  for a meaningful correlation; the window 2024-01-01 to 2026-05-26,
+  because stop data starts in 2024 and all three datasets had to cover
+  the same period; community-generated calls (phone, 911, online) as
+  Q4's main measure, with all calls for comparison, so officer-
+  initiated activity such as traffic stops is not counted as public
+  demand; the cases_latlon layer for crime locations, since the main
+  crime CSV has no coordinates; and distinct case numbers and stop IDs
+  instead of rows, since the raw files repeat cases and people.
+- Kept the work in scope: only my Q3/Q4 folders, small commits, and a
+  stop for my approval after the data inspection and before every
+  push. I kept Q4 independent of Q3, and left the shared pytest.ini to
+  the team, with the fix proposed in HANDOFF.md.
+- Before pushing, I had my branch checked against what my teammates
+  had pushed. That led to comparing my time handling with Lukas's data
+  audit and Gerald's datetime parser (no results changed) and to my
+  loaders accepting the team's file names. A later check caught that
+  Lukas had already resolved our merge conflict, so I dropped my
+  duplicate merge instead of pushing it.
+- Read Claude Code's summaries of results and checks before approving
+  each push, and had the AI co-author lines removed from my commits to
+  follow the course rule.
 
 
 ---------------------------------------------------
