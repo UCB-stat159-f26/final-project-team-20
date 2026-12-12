@@ -18,7 +18,7 @@ The datasets are Calls for Service, Cases, Stop Data, and Collision Data from th
 ## Start here
 
 - [Main narrative](report/main_narrative.ipynb)
-- Website: TODO until GitHub Pages is live
+- Website: https://ucb-stat159-f26.github.io/final-project-team-20/
 - [AI documentation](ai-documentation.txt)
 - [Contributions](contributions/README.md)
 - [Data notes](data/README.md)
@@ -43,7 +43,7 @@ make test
 make site
 ```
 
-`make q01` through `make q08` run one question. Q7 and Q8 need the Hub URLs filled in inside their `download_data.py` files before a fresh clone can download raw data. Q5 and Q6 ship a committed snapshot.
+`make q01` through `make q08` run one question. Q7 and Q8 download their Hub files into `data/raw/` when those files are missing. Q5 and Q6 ship a committed snapshot.
 
 [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/UCB-stat159-f26/final-project-team-20/HEAD)
 

@@ -9,6 +9,6 @@ Eight questions on Berkeley Police Department records. The main report displays 
 - [Main narrative](report/main_narrative.ipynb)
 - [AI documentation](ai-documentation.qmd)
 - [Contributions](contributions/README.md)
-- Website: TODO until GitHub Pages is live
+- Website: https://ucb-stat159-f26.github.io/final-project-team-20/
 
 Code is MIT. Text and figures are CC-BY 4.0. The police data belongs to the City of Berkeley.
