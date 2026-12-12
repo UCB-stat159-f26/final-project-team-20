@@ -17,7 +17,7 @@ Status: complete
 
 ## Method
 
-Put `callsforservice_csv.csv` ("Calls for Service") and `Berkeley_PD_Cases_2016_to_Current.csv` ("Berkeley PD Cases 2016 to Current") from the Transparency Hub in `data/raw/`, then from the repository root run `make q02`. It takes about a minute because the permutation tests shuffle 10,000 times.
+Put `callsforservice_csv.csv` ("Calls for Service") and `Berkeley_PD_Cases_2016_to_Current.csv` ("Berkeley PD Cases 2016 to Current") from the Transparency Hub in `data/raw/`, then from the repository root run `make q02`. It takes about a minute because the permutation tests shuffle 10,000 times. If either file is missing, the notebook downloads it automatically (the ArcGIS feature-service exports with UTC `+00` times, the format `parse_bpd_datetime` reads), so it also runs on a fresh clone or on Binder; to download them by hand, run `python questions/q02_weekday_vs_weekend/download_data.py`. If `data/raw/` already has one of these files in another format (Q7's script saves the Hub CSVs under the same names), the notebook stops and explains how to fix it instead of reading the wrong file.
 
 ## Troubleshooting
 
