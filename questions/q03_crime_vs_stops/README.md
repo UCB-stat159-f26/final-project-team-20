@@ -17,15 +17,12 @@ From the repository root, with the `stat159-final` environment active:
 make q03
 # this question's tests only
 pytest questions/q03_crime_vs_stops/
-# every question's tests (see the note below)
-pytest --import-mode=importlib
+# every question's tests
+pytest
 ```
 
-Plain `pytest` (and `make test`) from the repository root currently fails for everyone,
-on `main` as well, with "import file mismatch" errors: all eight question folders have a
-file called `test_functions.py` and pytest's default import mode cannot tell them apart.
-`pytest --import-mode=importlib` avoids this. A one-line `pytest.ini` fix is proposed in
-`questions/q03_crime_vs_stops/HANDOFF.md`.
+Plain `pytest` and `make test` work from the repository root: the shared `pytest.ini` sets
+`--import-mode=importlib`, so the eight `test_functions.py` files do not clash.
 
 ## Datasets
 
@@ -36,8 +33,11 @@ prints each file's SHA-256 check. So `make q03` works on a fresh clone or on Bin
 needs an internet connection the first time; about 12 MB in total). To download by hand,
 run `python questions/q03_crime_vs_stops/get_data.py` from the repository root; it also
 fetches the hub crime CSV used for the cross-check below (`--force` downloads everything
-again). Q4 has its own copy of the script. The BPD sources are live, so a new download can
-differ from the snapshot below; the hash check then reports "DIFFERS" instead of failing.
+again). Q4 has its own copy of the script. The crime layer is live and keeps gaining
+records, so a fresh download's SHA-256 may show "DIFFERS" from the documented snapshot
+below; that is reported, not treated as an error. The analysis window (2024-01-01 to
+2026-05-26) is unaffected: a fresh run on 2026-12-11 reproduced every table and figure
+exactly.
 
 All sources were found through the BPD Transparency Hub
 (<https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/search>) or the City of
