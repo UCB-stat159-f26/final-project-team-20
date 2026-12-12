@@ -4,7 +4,7 @@ Owner: Kassem Lim
 
 This file is this question's section of the final report. The main narrative displays it and does not recompute the analysis.
 
-## Motivation
+## Question
 
 Police stops are one of the most visible things a police department does, and a common
 expectation is that officers make more stops where there is more crime. This question
@@ -34,7 +34,7 @@ also see the most police stops, and which neighborhoods depart from the overall 
   incidents are not in BPD data. Counts are raw totals with no adjustment for population,
   land use or traffic.
 
-## Method justification
+## Method
 
 Counting per neighborhood answers the question at the level it is asked ("areas") and avoids
 pretending that individual stops can be matched to individual crimes. A scatterplot of stops

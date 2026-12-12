@@ -6,6 +6,10 @@ __pycache__/
 
 # Jupyter
 .ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Quarto's local cache. The rendered site in docs/ is not ignored.
+.quarto/
 
 # OS and secrets
 .DS_Store
@@ -16,5 +20,9 @@ __pycache__/
 .mypy_cache/
 
 # Shared downloads stay local. Keep the placeholder file.
+# questions/**/figures, questions/**/tables, questions/**/processed, and docs/ are tracked.
 data/raw/*
 !data/raw/.gitkeep
+
+/.quarto/
+**/*.quarto_ipynb

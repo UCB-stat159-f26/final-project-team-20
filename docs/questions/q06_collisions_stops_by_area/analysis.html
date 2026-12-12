@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Q6: Do areas with more collisions have more traffic-related stops? – Team 20</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-d31a0c91b01e363be7b7a36e602e2c70.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Team 20</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../report/main_narrative.html"> 
+<span class="menu-text">Main Narrative</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-questions" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Questions</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-questions">    
+        <li>
+    <a class="dropdown-item" href="../../questions/q01_night_vs_day_calls/analysis.html">
+ <span class="dropdown-text">Gerald — Q1 Night vs.&nbsp;day</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q02_weekday_vs_weekend/analysis.html">
+ <span class="dropdown-text">Gerald — Q2 Weekday vs.&nbsp;weekend</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q03_crime_vs_stops/analysis.html">
+ <span class="dropdown-text">Kassem — Q3 Crime vs.&nbsp;stops</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q04_crime_vs_calls_by_neighborhood/analysis.html">
+ <span class="dropdown-text">Kassem — Q4 Crime vs.&nbsp;calls</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q05_collisions_stops_by_hour/analysis.html">
+ <span class="dropdown-text">Tyler — Q5 Collisions and stops by hour</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q06_collisions_stops_by_area/analysis.html">
+ <span class="dropdown-text">Tyler — Q6 Collisions and stops by area</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q07_calls_vs_crime_monthly/analysis.html">
+ <span class="dropdown-text">Lukas — Q7 Calls vs.&nbsp;crime by month</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q08_call_hotspots_vs_collisions/analysis.html">
+ <span class="dropdown-text">Lukas — Q8 Call hotspots vs.&nbsp;collisions</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../ai-documentation.html"> 
+<span class="menu-text">AI Documentation</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../contributions/README.html"> 
+<span class="menu-text">Contributions</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#sources-geography-and-event-definition" id="toc-sources-geography-and-event-definition" class="nav-link active" data-scroll-target="#sources-geography-and-event-definition">Sources, geography, and event definition</a></li>
+  <li><a href="#method-and-assumptions" id="toc-method-and-assumptions" class="nav-link" data-scroll-target="#method-and-assumptions">Method and assumptions</a></li>
+  <li><a href="#results-and-limitations" id="toc-results-and-limitations" class="nav-link" data-scroll-target="#results-and-limitations">Results and limitations</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Q6: Do areas with more collisions have more traffic-related stops?</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Tyler | Berkeley | January 1, 2021–December 31, 2022</p>
+<p>We put collisions and traffic-violation stops into the <strong>same police-beat polygons</strong>, then compare counts and shares across beats. This describes geographic overlap, without interpreting the stop-to-collision ratio as a safety target.</p>
+<div id="4a83ae3b" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-11T22:52:29.323082Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-11T22:52:29.322881Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-11T22:52:30.142891Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-11T22:52:30.142442Z&quot;}}" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hashlib</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> display, Markdown</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path.cwd().resolve()</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> <span class="bu">next</span>(p <span class="cf">for</span> p <span class="kw">in</span> [ROOT, <span class="op">*</span>ROOT.parents] <span class="cf">if</span> (p <span class="op">/</span> <span class="st">"src"</span> <span class="op">/</span> <span class="st">"common.py"</span>).is_file())</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">str</span>(ROOT) <span class="kw">not</span> <span class="kw">in</span> sys.path:</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    sys.path.insert(<span class="dv">0</span>, <span class="bu">str</span>(ROOT))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> src.common <span class="im">import</span> RANDOM_SEED</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>np.random.seed(RANDOM_SEED)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>plt.rcParams.update({<span class="st">"font.size"</span>: <span class="dv">10</span>, <span class="st">"axes.spines.top"</span>: <span class="va">False</span>, <span class="st">"axes.spines.right"</span>: <span class="va">False</span>})</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shapely.geometry <span class="im">import</span> shape</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.patches <span class="im">import</span> Polygon <span class="im">as</span> PlotPolygon</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.collections <span class="im">import</span> PatchCollection</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.colors <span class="im">import</span> Normalize</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> questions.q05_collisions_stops_by_hour.functions <span class="im">import</span> prepare_collisions, prepare_stops</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> questions.q06_collisions_stops_by_area.functions <span class="im">import</span> assign_beats, summarize_beats, association_summary</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>QUESTION_DIR <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"questions"</span> <span class="op">/</span> <span class="st">"q06_collisions_stops_by_area"</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>EVENT_DIR <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"questions"</span> <span class="op">/</span> <span class="st">"q05_collisions_stops_by_hour"</span> <span class="op">/</span> <span class="st">"data"</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> folder <span class="kw">in</span> (<span class="st">"figures"</span>, <span class="st">"tables"</span>):</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    (QUESTION_DIR <span class="op">/</span> folder).mkdir(exist_ok<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="sources-geography-and-event-definition" class="level2">
+<h2 class="anchored" data-anchor-id="sources-geography-and-event-definition">Sources, geography, and event definition</h2>
+<p>The two event snapshots are the same <a href="https://www.arcgis.com/home/item.html?id=fcb1720b81844fed9d2212ffe2f35c74">Hub collision layer</a> and <a href="https://www.arcgis.com/home/item.html?id=35cc0ccb17ba400b93cba5db5a37b140">published stop CSV</a> used in Q5. We reuse Q5’s event preparation: one collision per source ObjectId, one stop per record ID and local timestamp, Berkeley city only, and at least one person’s primary reason equal to “Traffic violation.”</p>
+<p>Boundaries come from <a href="https://www.arcgis.com/home/item.html?id=7b1491d61e424674972f98c582afc374">Police Beats</a> in the <strong>provided Hub’s own catalog</strong> (Balanced_Beats_V2; <code>Sector</code> identifies the beat). The current published polygons are fixed comparison areas applied retrospectively; we do not claim these were the patrol assignments in 2021–2022. No outside boundary or exposure dataset is added.</p>
+<p>Coordinates use WGS84 longitude/latitude. A record must fall in exactly one beat polygon. Missing coordinates, points outside the layer, and shared-boundary ambiguities are audited and excluded from area totals. Published stop coordinates are rounded, so precise historical beat assignment is uncertain near boundaries.</p>
+<div id="37e62241" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-11T22:52:30.144164Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-11T22:52:30.144068Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-11T22:52:30.194057Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-11T22:52:30.193657Z&quot;}}" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>event_manifest <span class="op">=</span> json.loads((EVENT_DIR <span class="op">/</span> <span class="st">"sources.json"</span>).read_text())</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> source <span class="kw">in</span> event_manifest[<span class="st">"sources"</span>].values():</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> hashlib.sha256((EVENT_DIR <span class="op">/</span> source[<span class="st">"file"</span>]).read_bytes()).hexdigest() <span class="op">==</span> source[<span class="st">"sha256"</span>]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>beat_manifest <span class="op">=</span> json.loads((QUESTION_DIR <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"sources.json"</span>).read_text())</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>beat_path <span class="op">=</span> QUESTION_DIR <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"police_beats.geojson"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> hashlib.sha256(beat_path.read_bytes()).hexdigest() <span class="op">==</span> beat_manifest[<span class="st">"sha256"</span>]</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>boundaries <span class="op">=</span> json.loads(beat_path.read_text())</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>beat_ids <span class="op">=</span> <span class="bu">sorted</span>([<span class="bu">str</span>(f[<span class="st">"properties"</span>][<span class="st">"Sector"</span>]) <span class="cf">for</span> f <span class="kw">in</span> boundaries[<span class="st">"features"</span>]], key<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>collisions <span class="op">=</span> prepare_collisions(pd.read_csv(EVENT_DIR <span class="op">/</span> <span class="st">"collisions_2021_2022.csv.gz"</span>))</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>all_stops <span class="op">=</span> prepare_stops(pd.read_csv(EVENT_DIR <span class="op">/</span> <span class="st">"stops_2021_2022.csv.gz"</span>))</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>traffic_stops <span class="op">=</span> all_stops.loc[all_stops.traffic_stop].copy()</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>collision_areas <span class="op">=</span> assign_beats(collisions, boundaries)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>stop_areas <span class="op">=</span> assign_beats(traffic_stops, boundaries)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>status_names <span class="op">=</span> [<span class="st">"assigned"</span>, <span class="st">"missing_coordinates"</span>, <span class="st">"outside_beats"</span>, <span class="st">"multiple_beats"</span>]</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>coverage <span class="op">=</span> pd.DataFrame({<span class="st">"status"</span>: status_names})</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, frame <span class="kw">in</span> [(<span class="st">"collisions"</span>, collision_areas), (<span class="st">"traffic_stops"</span>, stop_areas)]:</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    coverage[name] <span class="op">=</span> frame.area_status.value_counts().reindex(status_names, fill_value<span class="op">=</span><span class="dv">0</span>).to_numpy()</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    coverage[<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">_pct"</span>] <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> coverage[name] <span class="op">/</span> <span class="bu">len</span>(frame)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">int</span>(coverage[name].<span class="bu">sum</span>()) <span class="op">==</span> <span class="bu">len</span>(frame)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>coverage.to_csv(QUESTION_DIR <span class="op">/</span> <span class="st">"tables"</span> <span class="op">/</span> <span class="st">"geographic_coverage.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>display(coverage.<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep excluded event IDs/status for reproducible review, without demographic fields.</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>excluded <span class="op">=</span> pd.concat([</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    frame.loc[frame.area_status.ne(<span class="st">"assigned"</span>), [<span class="st">"event_id"</span>, <span class="st">"area_status"</span>]].assign(dataset<span class="op">=</span>name)</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name, frame <span class="kw">in</span> [(<span class="st">"collisions"</span>, collision_areas), (<span class="st">"traffic_stops"</span>, stop_areas)]</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>], ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>excluded.to_csv(QUESTION_DIR <span class="op">/</span> <span class="st">"tables"</span> <span class="op">/</span> <span class="st">"excluded_locations.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">status</th>
+<th data-quarto-table-cell-role="th">collisions</th>
+<th data-quarto-table-cell-role="th">collisions_pct</th>
+<th data-quarto-table-cell-role="th">traffic_stops</th>
+<th data-quarto-table-cell-role="th">traffic_stops_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>assigned</td>
+<td>1645</td>
+<td>97.86</td>
+<td>5472</td>
+<td>98.03</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>missing_coordinates</td>
+<td>0</td>
+<td>0.00</td>
+<td>0</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>outside_beats</td>
+<td>34</td>
+<td>2.02</td>
+<td>110</td>
+<td>1.97</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>multiple_beats</td>
+<td>2</td>
+<td>0.12</td>
+<td>0</td>
+<td>0.00</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="method-and-assumptions" class="level2">
+<h2 class="anchored" data-anchor-id="method-and-assumptions">Method and assumptions</h2>
+<p>All beats in the boundary layer are kept, including any with zero events. Pearson correlation describes the linear association of beat counts; Spearman correlation describes their rank association. We repeat the comparison for each year, omit each beat in turn, and compare the broader <strong>all-stop</strong> definition as a sensitivity check. These are descriptions of the recorded beats, without independence-based p-values.</p>
+<p>Beat size, road length, traffic volumes, land use, enforcement deployment, and reporting can influence both counts. Geographic correlation can therefore arise from common activity levels. Shared boundaries and rounded coordinates also create measurement error. We cannot use these counts to estimate collision risk per driver, assess adequate enforcement, or infer a causal effect of stops.</p>
+<div id="013343b7" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-11T22:52:30.195104Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-11T22:52:30.195031Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-11T22:52:30.236683Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-11T22:52:30.236322Z&quot;}}" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> summarize_beats(collision_areas, stop_areas, beat_ids)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>counts.to_csv(QUESTION_DIR <span class="op">/</span> <span class="st">"tables"</span> <span class="op">/</span> <span class="st">"beat_comparison.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>pooled <span class="op">=</span> association_summary(counts)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>comparisons <span class="op">=</span> [{<span class="st">"period"</span>: <span class="st">"2021–2022"</span>, <span class="st">"stop_definition"</span>: <span class="st">"traffic violation"</span>, <span class="op">**</span>pooled}]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>yearly_counts <span class="op">=</span> []</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> year <span class="kw">in</span> [<span class="dv">2021</span>, <span class="dv">2022</span>]:</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    table <span class="op">=</span> summarize_beats(collision_areas.loc[collision_areas.date.dt.year.eq(year)],</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>                            stop_areas.loc[stop_areas.date.dt.year.eq(year)], beat_ids)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    comparisons.append({<span class="st">"period"</span>: <span class="bu">str</span>(year), <span class="st">"stop_definition"</span>: <span class="st">"traffic violation"</span>, <span class="op">**</span>association_summary(table)})</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    table.insert(<span class="dv">0</span>, <span class="st">"year"</span>, year)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    yearly_counts.append(table)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>all_stop_areas <span class="op">=</span> assign_beats(all_stops, boundaries)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>broader_counts <span class="op">=</span> summarize_beats(collision_areas, all_stop_areas, beat_ids)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>comparisons.append({<span class="st">"period"</span>: <span class="st">"2021–2022"</span>, <span class="st">"stop_definition"</span>: <span class="st">"all stops"</span>, <span class="op">**</span>association_summary(broader_counts)})</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>associations <span class="op">=</span> pd.DataFrame(comparisons)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>associations.to_csv(QUESTION_DIR <span class="op">/</span> <span class="st">"tables"</span> <span class="op">/</span> <span class="st">"association_sensitivity.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>pd.concat(yearly_counts).to_csv(QUESTION_DIR <span class="op">/</span> <span class="st">"tables"</span> <span class="op">/</span> <span class="st">"beat_counts_by_year.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>display(counts.<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>display(associations.<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">beat</th>
+<th data-quarto-table-cell-role="th">collisions</th>
+<th data-quarto-table-cell-role="th">collisions_share</th>
+<th data-quarto-table-cell-role="th">traffic_stops</th>
+<th data-quarto-table-cell-role="th">traffic_stops_share</th>
+<th data-quarto-table-cell-role="th">stop_minus_collision_pp</th>
+<th data-quarto-table-cell-role="th">stops_per_collision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>1</td>
+<td>138</td>
+<td>0.084</td>
+<td>71</td>
+<td>0.013</td>
+<td>-7.092</td>
+<td>0.514</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2</td>
+<td>149</td>
+<td>0.091</td>
+<td>347</td>
+<td>0.063</td>
+<td>-2.716</td>
+<td>2.329</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>3</td>
+<td>119</td>
+<td>0.072</td>
+<td>593</td>
+<td>0.108</td>
+<td>3.603</td>
+<td>4.983</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>4</td>
+<td>69</td>
+<td>0.042</td>
+<td>326</td>
+<td>0.060</td>
+<td>1.763</td>
+<td>4.725</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>5</td>
+<td>149</td>
+<td>0.091</td>
+<td>679</td>
+<td>0.124</td>
+<td>3.351</td>
+<td>4.557</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>6</td>
+<td>133</td>
+<td>0.081</td>
+<td>337</td>
+<td>0.062</td>
+<td>-1.926</td>
+<td>2.534</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>7</td>
+<td>127</td>
+<td>0.077</td>
+<td>436</td>
+<td>0.080</td>
+<td>0.247</td>
+<td>3.433</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>8</td>
+<td>76</td>
+<td>0.046</td>
+<td>227</td>
+<td>0.041</td>
+<td>-0.472</td>
+<td>2.987</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>9</td>
+<td>153</td>
+<td>0.093</td>
+<td>499</td>
+<td>0.091</td>
+<td>-0.182</td>
+<td>3.261</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">9</th>
+<td>10</td>
+<td>84</td>
+<td>0.051</td>
+<td>208</td>
+<td>0.038</td>
+<td>-1.305</td>
+<td>2.476</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">10</th>
+<td>11</td>
+<td>157</td>
+<td>0.095</td>
+<td>715</td>
+<td>0.131</td>
+<td>3.522</td>
+<td>4.554</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">11</th>
+<td>12</td>
+<td>107</td>
+<td>0.065</td>
+<td>517</td>
+<td>0.094</td>
+<td>2.944</td>
+<td>4.832</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">12</th>
+<td>13</td>
+<td>100</td>
+<td>0.061</td>
+<td>278</td>
+<td>0.051</td>
+<td>-0.999</td>
+<td>2.780</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">13</th>
+<td>14</td>
+<td>84</td>
+<td>0.051</td>
+<td>239</td>
+<td>0.044</td>
+<td>-0.739</td>
+<td>2.845</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">period</th>
+<th data-quarto-table-cell-role="th">stop_definition</th>
+<th data-quarto-table-cell-role="th">n_beats</th>
+<th data-quarto-table-cell-role="th">pearson_r</th>
+<th data-quarto-table-cell-role="th">spearman_rho</th>
+<th data-quarto-table-cell-role="th">leave_one_out_r_min</th>
+<th data-quarto-table-cell-role="th">leave_one_out_r_max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>2021–2022</td>
+<td>traffic violation</td>
+<td>14</td>
+<td>0.522</td>
+<td>0.586</td>
+<td>0.420</td>
+<td>0.717</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2021</td>
+<td>traffic violation</td>
+<td>14</td>
+<td>0.286</td>
+<td>0.448</td>
+<td>0.076</td>
+<td>0.748</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2022</td>
+<td>traffic violation</td>
+<td>14</td>
+<td>0.589</td>
+<td>0.628</td>
+<td>0.472</td>
+<td>0.666</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>2021–2022</td>
+<td>all stops</td>
+<td>14</td>
+<td>0.323</td>
+<td>0.350</td>
+<td>0.202</td>
+<td>0.532</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="dd06e3ba" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-11T22:52:30.237775Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-11T22:52:30.237700Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-11T22:52:30.485048Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-11T22:52:30.484635Z&quot;}}" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="fl">4.6</span>), constrained_layout<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, column, title, cmap <span class="kw">in</span> <span class="bu">zip</span>(axes, [<span class="st">"collisions"</span>, <span class="st">"traffic_stops"</span>],</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                                  [<span class="st">"Recorded collisions"</span>, <span class="st">"Traffic-violation stops"</span>], [<span class="st">"Oranges"</span>, <span class="st">"Blues"</span>]):</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    patches, values <span class="op">=</span> [], []</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    lookup <span class="op">=</span> counts.set_index(<span class="st">"beat"</span>)[column]</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> feature <span class="kw">in</span> boundaries[<span class="st">"features"</span>]:</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        geometry <span class="op">=</span> shape(feature[<span class="st">"geometry"</span>])</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        polygons <span class="op">=</span> <span class="bu">list</span>(geometry.geoms) <span class="cf">if</span> geometry.geom_type <span class="op">==</span> <span class="st">"MultiPolygon"</span> <span class="cf">else</span> [geometry]</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> polygon <span class="kw">in</span> polygons:</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>            patches.append(PlotPolygon(np.asarray(polygon.exterior.coords), closed<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>            values.append(lookup.loc[<span class="bu">str</span>(feature[<span class="st">"properties"</span>][<span class="st">"Sector"</span>])])</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        label_point <span class="op">=</span> geometry.representative_point()</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        ax.text(label_point.x, label_point.y, <span class="bu">str</span>(feature[<span class="st">"properties"</span>][<span class="st">"Sector"</span>]),</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>                ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">8</span>,</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>                bbox<span class="op">=</span>{<span class="st">"facecolor"</span>: <span class="st">"white"</span>, <span class="st">"edgecolor"</span>: <span class="st">"none"</span>, <span class="st">"alpha"</span>: <span class="fl">.75</span>, <span class="st">"pad"</span>: <span class="fl">.5</span>})</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    collection <span class="op">=</span> PatchCollection(patches, cmap<span class="op">=</span>cmap, norm<span class="op">=</span>Normalize(<span class="dv">0</span>, <span class="bu">max</span>(values)),</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>                                 edgecolor<span class="op">=</span><span class="st">"#555555"</span>, linewidth<span class="op">=</span><span class="fl">.5</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    collection.set_array(np.asarray(values))</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    ax.add_collection(collection)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    ax.autoscale_view()</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    ax.set_aspect(<span class="dv">1</span> <span class="op">/</span> np.cos(np.deg2rad(<span class="fl">37.87</span>)))</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span>title, xlabel<span class="op">=</span><span class="st">"Longitude"</span>, ylabel<span class="op">=</span><span class="st">"Latitude"</span>)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    ax.tick_params(labelsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    ax.ticklabel_format(useOffset<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    fig.colorbar(collection, ax<span class="op">=</span>ax, shrink<span class="op">=</span><span class="fl">.75</span>, label<span class="op">=</span><span class="st">"Events (separate count scales)"</span>)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Same published beat boundaries, 2021–2022"</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>path <span class="op">=</span> QUESTION_DIR <span class="op">/</span> <span class="st">"figures"</span> <span class="op">/</span> <span class="st">"beat_maps.png"</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>fig.savefig(path, dpi<span class="op">=</span><span class="dv">140</span>)</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="fl">11.5</span>, <span class="fl">4.4</span>), constrained_layout<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].scatter(counts.collisions, counts.traffic_stops, color<span class="op">=</span><span class="st">"#286995"</span>, s<span class="op">=</span><span class="dv">45</span>)</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> row <span class="kw">in</span> counts.itertuples():</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>].annotate(row.beat, (row.collisions, row.traffic_stops), xytext<span class="op">=</span>(<span class="dv">4</span>, <span class="dv">4</span>),</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>                     textcoords<span class="op">=</span><span class="st">"offset points"</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Recorded collisions"</span>, ylabel<span class="op">=</span><span class="st">"Traffic-violation stops"</span>,</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>            title<span class="op">=</span><span class="ss">f"Across </span><span class="sc">{</span><span class="bu">len</span>(counts)<span class="sc">}</span><span class="ss"> beats: r = </span><span class="sc">{</span>pooled[<span class="st">'pearson_r'</span>]<span class="sc">:.2f}</span><span class="ss">, rho = </span><span class="sc">{</span>pooled[<span class="st">'spearman_rho'</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.arange(<span class="bu">len</span>(counts))</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].bar(x <span class="op">-</span> <span class="fl">.2</span>, <span class="dv">100</span> <span class="op">*</span> counts.collisions_share, width<span class="op">=</span><span class="fl">.4</span>, color<span class="op">=</span><span class="st">"#c95b29"</span>, label<span class="op">=</span><span class="st">"Collisions"</span>)</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].bar(x <span class="op">+</span> <span class="fl">.2</span>, <span class="dv">100</span> <span class="op">*</span> counts.traffic_stops_share, width<span class="op">=</span><span class="fl">.4</span>, color<span class="op">=</span><span class="st">"#286995"</span>, label<span class="op">=</span><span class="st">"Traffic stops"</span>)</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(xticks<span class="op">=</span>x, xticklabels<span class="op">=</span>counts.beat, xlabel<span class="op">=</span><span class="st">"Published beat (Sector)"</span>,</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>            ylabel<span class="op">=</span><span class="st">"Share of assigned events (%)"</span>, title<span class="op">=</span><span class="st">"Geographic shares differ within the overall trend"</span>)</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>, frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axes:</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>    ax.grid(axis<span class="op">=</span><span class="st">"y"</span>, alpha<span class="op">=</span><span class="fl">.2</span>)</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>path <span class="op">=</span> QUESTION_DIR <span class="op">/</span> <span class="st">"figures"</span> <span class="op">/</span> <span class="st">"beat_comparison.png"</span></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>fig.savefig(path, dpi<span class="op">=</span><span class="dv">140</span>)</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/beat_maps.png" class="img-fluid figure-img"></p>
+<figcaption>Collision and traffic-stop counts on the same beat polygons</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/beat_comparison.png" class="img-fluid figure-img"></p>
+<figcaption>Beat scatterplot and comparison of geographic shares</figcaption>
+</figure>
+</div>
+</section>
+<section id="results-and-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="results-and-limitations">Results and limitations</h2>
+<p>We export the following discussion for the main report. “More” refers to recorded event totals in fixed areas, not a higher rate per driver or resident.</p>
+<div id="4168e78a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-11T22:52:30.486224Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-11T22:52:30.486153Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-11T22:52:30.490921Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-11T22:52:30.490565Z&quot;}}" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>assigned_c <span class="op">=</span> <span class="bu">int</span>(counts.collisions.<span class="bu">sum</span>())</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>assigned_s <span class="op">=</span> <span class="bu">int</span>(counts.traffic_stops.<span class="bu">sum</span>())</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>collision_leader <span class="op">=</span> counts.loc[counts.collisions.idxmax()]</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>stop_leader <span class="op">=</span> counts.loc[counts.traffic_stops.idxmax()]</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>largest_gap <span class="op">=</span> counts.loc[counts.stop_minus_collision_pp.<span class="bu">abs</span>().idxmax()]</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> {<span class="op">**</span>pooled, <span class="st">"assigned_collisions"</span>: assigned_c, <span class="st">"assigned_traffic_stops"</span>: assigned_s,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>           <span class="st">"excluded_collisions"</span>: <span class="bu">len</span>(collisions) <span class="op">-</span> assigned_c,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>           <span class="st">"excluded_traffic_stops"</span>: <span class="bu">len</span>(traffic_stops) <span class="op">-</span> assigned_s}</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>(QUESTION_DIR <span class="op">/</span> <span class="st">"tables"</span> <span class="op">/</span> <span class="st">"summary.json"</span>).write_text(json.dumps(summary, indent<span class="op">=</span><span class="dv">2</span>) <span class="op">+</span> <span class="st">"</span><span class="ch">\n</span><span class="st">"</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="ss">f"""# Q6: Collisions and traffic stops by area</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="ss">Tyler | Berkeley, 2021–2022</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="ss">## Motivation and method</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="ss">Do areas with more recorded collisions also have more traffic-related stops? We assign the same 2021–2022 collision and stop events used in Q5 to the </span><span class="sc">{</span><span class="bu">len</span>(beat_ids)<span class="sc">}</span><span class="ss"> polygons in the supplied BPD Hub's published Police Beats layer (Balanced_Beats_V2, Sector field). The current polygons are fixed retrospective comparison areas, not verified historical patrol assignments. A stop is counted once per record ID and local timestamp, and is traffic-related if any person's primary reason is Traffic violation. No external datasets are used.</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="ss">## Coverage</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="sc">{</span>assigned_c<span class="sc">:,}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(collisions)<span class="sc">:,}</span><span class="ss"> collisions (</span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> assigned_c <span class="op">/</span> <span class="bu">len</span>(collisions)<span class="sc">:.1f}</span><span class="ss">%) and </span><span class="sc">{</span>assigned_s<span class="sc">:,}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(traffic_stops)<span class="sc">:,}</span><span class="ss"> traffic-violation stops (</span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> assigned_s <span class="op">/</span> <span class="bu">len</span>(traffic_stops)<span class="sc">:.1f}</span><span class="ss">%) fall in exactly one polygon. We exclude </span><span class="sc">{</span><span class="bu">len</span>(collisions) <span class="op">-</span> assigned_c<span class="sc">}</span><span class="ss"> collisions and </span><span class="sc">{</span><span class="bu">len</span>(traffic_stops) <span class="op">-</span> assigned_s<span class="sc">}</span><span class="ss"> traffic stops from geographic totals; the status breakdown is in `tables/geographic_coverage.csv`. Outside points are not forced into a nearby beat, and shared-boundary ambiguities are not double counted. Published stop coordinates are rounded, so assignments near boundaries remain uncertain.</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="ss">## Findings</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="ss">Across the </span><span class="sc">{</span><span class="bu">len</span>(counts)<span class="sc">}</span><span class="ss"> beats, collision and traffic-stop totals have a positive descriptive association: Pearson r = </span><span class="sc">{</span>pooled[<span class="st">'pearson_r'</span>]<span class="sc">:.3f}</span><span class="ss">, Spearman rho = </span><span class="sc">{</span>pooled[<span class="st">'spearman_rho'</span>]<span class="sc">:.3f}</span><span class="ss">. Omitting one beat at a time gives Pearson r from </span><span class="sc">{</span>pooled[<span class="st">'leave_one_out_r_min'</span>]<span class="sc">:.3f}</span><span class="ss"> to </span><span class="sc">{</span>pooled[<span class="st">'leave_one_out_r_max'</span>]<span class="sc">:.3f}</span><span class="ss">. The relationship is weaker in 2021 (r = </span><span class="sc">{</span>associations<span class="sc">.</span>loc[associations.period.eq(<span class="st">'2021'</span>), <span class="st">'pearson_r'</span>]<span class="sc">.</span>iloc[<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss">) than in 2022 (r = </span><span class="sc">{</span>associations<span class="sc">.</span>loc[associations.period.eq(<span class="st">'2022'</span>), <span class="st">'pearson_r'</span>]<span class="sc">.</span>iloc[<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss">). Using all stops instead of traffic-violation stops also weakens the pooled correlation (r = </span><span class="sc">{</span>associations<span class="sc">.</span>loc[associations.stop_definition.eq(<span class="st">'all stops'</span>), <span class="st">'pearson_r'</span>]<span class="sc">.</span>iloc[<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss">). The direction is positive, but its strength depends on the period and stop definition; see `tables/association_sensitivity.csv`.</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="ss">Beat </span><span class="sc">{</span>collision_leader<span class="sc">.</span>beat<span class="sc">}</span><span class="ss"> has the most collisions (</span><span class="sc">{</span><span class="bu">int</span>(collision_leader.collisions)<span class="sc">:,}</span><span class="ss">); beat </span><span class="sc">{</span>stop_leader<span class="sc">.</span>beat<span class="sc">}</span><span class="ss"> has the most traffic-violation stops (</span><span class="sc">{</span><span class="bu">int</span>(stop_leader.traffic_stops)<span class="sc">:,}</span><span class="ss">). The largest absolute share gap is beat </span><span class="sc">{</span>largest_gap<span class="sc">.</span>beat<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> largest_gap<span class="sc">.</span>collisions_share<span class="sc">:.1f}</span><span class="ss">% of assigned collisions versus </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> largest_gap<span class="sc">.</span>traffic_stops_share<span class="sc">:.1f}</span><span class="ss">% of assigned traffic stops. Thus areas with more collisions tend to have more traffic stops, but the geographic shares are not proportional. See `figures/beat_maps.png` and `figures/beat_comparison.png`.</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="ss">## Assumptions and limitations</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="ss">These are event counts in areas of unequal size, road networks, traffic volumes and land use. Common activity levels can drive both counts. Stop locations are rounded; collision coordinates can also be imprecise. The boundary snapshot may differ from historical operational boundaries. Geographic exclusions, reporting and enforcement choices can affect the relationship. There are only </span><span class="sc">{</span><span class="bu">len</span>(counts)<span class="sc">}</span><span class="ss"> spatially related areas, so we report descriptive correlations without independence-based p-values. Neither a correlation nor a stop-to-collision ratio establishes adequate enforcement, individual collision risk, or whether stops prevent collisions.</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="ss">Sources: [provided BPD Hub](https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/search), [collisions](https://www.arcgis.com/home/item.html?id=fcb1720b81844fed9d2212ffe2f35c74), [published stop CSV](https://www.arcgis.com/home/item.html?id=35cc0ccb17ba400b93cba5db5a37b140), [Police Beats](https://www.arcgis.com/home/item.html?id=7b1491d61e424674972f98c582afc374). Snapshot provenance is in this question's `data/sources.json` and Q5's `data/sources.json`. Figures and tables are saved for reuse without recomputing the analysis.</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="ss">"""</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>(QUESTION_DIR <span class="op">/</span> <span class="st">"narrative.md"</span>).write_text(text)</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>display(Markdown(text))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="q6-collisions-and-traffic-stops-by-area" class="level1 cell-output cell-output-display cell-output-markdown">
+<h1>Q6: Collisions and traffic stops by area</h1>
+<p>Tyler | Berkeley, 2021–2022</p>
+<section id="motivation-and-method" class="level2">
+<h2 class="anchored" data-anchor-id="motivation-and-method">Motivation and method</h2>
+<p>Do areas with more recorded collisions also have more traffic-related stops? We assign the same 2021–2022 collision and stop events used in Q5 to the 14 polygons in the supplied BPD Hub’s published Police Beats layer (Balanced_Beats_V2, Sector field). The current polygons are fixed retrospective comparison areas, not verified historical patrol assignments. A stop is counted once per record ID and local timestamp, and is traffic-related if any person’s primary reason is Traffic violation. No external datasets are used.</p>
+</section>
+<section id="coverage" class="level2">
+<h2 class="anchored" data-anchor-id="coverage">Coverage</h2>
+<p>1,645 of 1,681 collisions (97.9%) and 5,472 of 5,582 traffic-violation stops (98.0%) fall in exactly one polygon. We exclude 36 collisions and 110 traffic stops from geographic totals; the status breakdown is in <code>tables/geographic_coverage.csv</code>. Outside points are not forced into a nearby beat, and shared-boundary ambiguities are not double counted. Published stop coordinates are rounded, so assignments near boundaries remain uncertain.</p>
+</section>
+<section id="findings" class="level2">
+<h2 class="anchored" data-anchor-id="findings">Findings</h2>
+<p>Across the 14 beats, collision and traffic-stop totals have a positive descriptive association: Pearson r = 0.522, Spearman rho = 0.586. Omitting one beat at a time gives Pearson r from 0.420 to 0.717. The relationship is weaker in 2021 (r = 0.286) than in 2022 (r = 0.589). Using all stops instead of traffic-violation stops also weakens the pooled correlation (r = 0.323). The direction is positive, but its strength depends on the period and stop definition; see <code>tables/association_sensitivity.csv</code>.</p>
+<p>Beat 11 has the most collisions (157); beat 11 has the most traffic-violation stops (715). The largest absolute share gap is beat 1: 8.4% of assigned collisions versus 1.3% of assigned traffic stops. Thus areas with more collisions tend to have more traffic stops, but the geographic shares are not proportional. See <code>figures/beat_maps.png</code> and <code>figures/beat_comparison.png</code>.</p>
+</section>
+<section id="assumptions-and-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="assumptions-and-limitations">Assumptions and limitations</h2>
+<p>These are event counts in areas of unequal size, road networks, traffic volumes and land use. Common activity levels can drive both counts. Stop locations are rounded; collision coordinates can also be imprecise. The boundary snapshot may differ from historical operational boundaries. Geographic exclusions, reporting and enforcement choices can affect the relationship. There are only 14 spatially related areas, so we report descriptive correlations without independence-based p-values. Neither a correlation nor a stop-to-collision ratio establishes adequate enforcement, individual collision risk, or whether stops prevent collisions.</p>
+<p>Sources: <a href="https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/search">provided BPD Hub</a>, <a href="https://www.arcgis.com/home/item.html?id=fcb1720b81844fed9d2212ffe2f35c74">collisions</a>, <a href="https://www.arcgis.com/home/item.html?id=35cc0ccb17ba400b93cba5db5a37b140">published stop CSV</a>, <a href="https://www.arcgis.com/home/item.html?id=7b1491d61e424674972f98c582afc374">Police Beats</a>. Snapshot provenance is in this question’s <code>data/sources.json</code> and Q5’s <code>data/sources.json</code>. Figures and tables are saved for reuse without recomputing the analysis.</p>
+</section>
+</section>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Code MIT. Text and figures CC-BY 4.0. Data belongs to the City of Berkeley.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

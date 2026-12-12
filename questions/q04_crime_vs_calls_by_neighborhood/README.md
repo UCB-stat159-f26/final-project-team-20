@@ -1,12 +1,14 @@
 # Q4: Crime vs. calls by neighborhood
 
+## Question
+
 Does the relationship between reported crime and police calls vary across neighborhoods?
 
 Owner: Kassem Lim. Datasets: Crime Data, Calls for Service. Relate crime and calls within neighborhoods and compare that relationship across areas.
 
 Status: analysis complete; see `analysis.ipynb` and `narrative.md`
 
-## Running and testing
+## Method
 
 From the repository root, with the `stat159-final` environment active:
 
@@ -25,7 +27,7 @@ file called `test_functions.py` and pytest's default import mode cannot tell the
 `pytest --import-mode=importlib` avoids this. A one-line `pytest.ini` fix is proposed in
 `questions/q03_crime_vs_stops/HANDOFF.md`.
 
-## Data
+## Datasets
 
 Raw files live in `data/raw/`, which is not committed. To recreate them, run
 `python questions/q03_crime_vs_stops/get_data.py` from the repository root (one script

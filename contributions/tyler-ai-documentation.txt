@@ -1,3 +1,0 @@
-Tyler — Q5 and Q6
-
-I used Codex to help develop the Python code and analysis for Q5 and Q6. This included coding frameworks for cleaning and grouping the BPD records, identifying syntax errors, and debugging the notebooks. Codex also helped create the hourly plots, geographic comparisons, summary tables, and written discussion of the results. AI assistance included checking the data sources against the assignment's Transparency Hub, writing function tests, and rerunning the notebooks to verify that the saved results could be reproduced from the data. My personal reflection was based on my own experience and lightly edited for clarity.

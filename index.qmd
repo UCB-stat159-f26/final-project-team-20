@@ -1,0 +1,14 @@
+---
+title: "Berkeley police calls, cases, stops, and collisions"
+---
+
+Eight questions on Berkeley Police Department records. The main report displays each question's saved narrative, figures, and tables. It does not recompute the analyses.
+
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/UCB-stat159-f26/final-project-team-20/HEAD)
+
+- [Main narrative](report/main_narrative.ipynb)
+- [AI documentation](ai-documentation.qmd)
+- [Contributions](contributions/README.md)
+- Website: TODO until GitHub Pages is live
+
+Code is MIT. Text and figures are CC-BY 4.0. The police data belongs to the City of Berkeley.

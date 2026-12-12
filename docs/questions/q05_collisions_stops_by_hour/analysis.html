@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Q5: Do collisions and police stops follow similar hourly patterns? – Team 20</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-d31a0c91b01e363be7b7a36e602e2c70.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Team 20</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../report/main_narrative.html"> 
+<span class="menu-text">Main Narrative</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-questions" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Questions</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-questions">    
+        <li>
+    <a class="dropdown-item" href="../../questions/q01_night_vs_day_calls/analysis.html">
+ <span class="dropdown-text">Gerald — Q1 Night vs.&nbsp;day</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q02_weekday_vs_weekend/analysis.html">
+ <span class="dropdown-text">Gerald — Q2 Weekday vs.&nbsp;weekend</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q03_crime_vs_stops/analysis.html">
+ <span class="dropdown-text">Kassem — Q3 Crime vs.&nbsp;stops</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q04_crime_vs_calls_by_neighborhood/analysis.html">
+ <span class="dropdown-text">Kassem — Q4 Crime vs.&nbsp;calls</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q05_collisions_stops_by_hour/analysis.html">
+ <span class="dropdown-text">Tyler — Q5 Collisions and stops by hour</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q06_collisions_stops_by_area/analysis.html">
+ <span class="dropdown-text">Tyler — Q6 Collisions and stops by area</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q07_calls_vs_crime_monthly/analysis.html">
+ <span class="dropdown-text">Lukas — Q7 Calls vs.&nbsp;crime by month</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../questions/q08_call_hotspots_vs_collisions/analysis.html">
+ <span class="dropdown-text">Lukas — Q8 Call hotspots vs.&nbsp;collisions</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../ai-documentation.html"> 
+<span class="menu-text">AI Documentation</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../contributions/README.html"> 
+<span class="menu-text">Contributions</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#data-and-scope" id="toc-data-and-scope" class="nav-link active" data-scroll-target="#data-and-scope">Data and scope</a></li>
+  <li><a href="#method-and-assumptions" id="toc-method-and-assumptions" class="nav-link" data-scroll-target="#method-and-assumptions">Method and assumptions</a></li>
+  <li><a href="#results-and-limitations" id="toc-results-and-limitations" class="nav-link" data-scroll-target="#results-and-limitations">Results and limitations</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Q5: Do collisions and police stops follow similar hourly patterns?</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Tyler | Berkeley | January 1, 2021–December 31, 2022</p>
+<p>We compare the <strong>share of each dataset’s events in each local hour</strong>. Separate denominators matter because stops are much more frequent than recorded collisions. All stops answer the proposed question; traffic-violation stops provide a narrower comparison.</p>
+<div id="78e7cf92" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-11T22:52:28.115217Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-11T22:52:28.114999Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-11T22:52:28.519220Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-11T22:52:28.518676Z&quot;}}" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hashlib</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> display, Markdown</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path.cwd().resolve()</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> <span class="bu">next</span>(p <span class="cf">for</span> p <span class="kw">in</span> [ROOT, <span class="op">*</span>ROOT.parents] <span class="cf">if</span> (p <span class="op">/</span> <span class="st">"src"</span> <span class="op">/</span> <span class="st">"common.py"</span>).is_file())</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">str</span>(ROOT) <span class="kw">not</span> <span class="kw">in</span> sys.path:</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    sys.path.insert(<span class="dv">0</span>, <span class="bu">str</span>(ROOT))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> src.common <span class="im">import</span> RANDOM_SEED</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>np.random.seed(RANDOM_SEED)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>plt.rcParams.update({<span class="st">"font.size"</span>: <span class="dv">10</span>, <span class="st">"axes.spines.top"</span>: <span class="va">False</span>, <span class="st">"axes.spines.right"</span>: <span class="va">False</span>})</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> questions.q05_collisions_stops_by_hour.functions <span class="im">import</span> (</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    prepare_collisions, prepare_stops, hourly_comparison,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>QUESTION_DIR <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"questions"</span> <span class="op">/</span> <span class="st">"q05_collisions_stops_by_hour"</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> folder <span class="kw">in</span> (<span class="st">"figures"</span>, <span class="st">"tables"</span>):</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    (QUESTION_DIR <span class="op">/</span> folder).mkdir(exist_ok<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="data-and-scope" class="level2">
+<h2 class="anchored" data-anchor-id="data-and-scope">Data and scope</h2>
+<p>Only sources in the <a href="https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/search">provided BPD Transparency Hub catalog</a> are used:</p>
+<ul>
+<li><a href="https://www.arcgis.com/home/item.html?id=fcb1720b81844fed9d2212ffe2f35c74">Collision Data (2011 to Current)</a>, queried for 2021–2022.</li>
+<li><a href="https://www.arcgis.com/home/item.html?id=35cc0ccb17ba400b93cba5db5a37b140">Stop Data (October 2020–December 2023)</a>, the catalog’s published CSV, subset to 2021–2022.</li>
+</ul>
+<p>These are two complete calendar years under the original RIPA schema, avoiding the partial first year and the 2024 schema change. This is Tyler’s study window; the group can reconcile it with other sections later. The compressed snapshots and their source URLs, filters, retrieval time, and hashes are committed in <code>data/</code>. Ordinary execution is offline; <code>download_data.py</code> refreshes the source subsets.</p>
+<p>Collision <code>Date</code> and <code>Hour</code> are explicit local fields. Stop <code>DateTimeSortable</code> encodes local YYYYMMDDhhmmss; it avoids confusing the API’s UTC date representation with local time. Stop rows describe <strong>people</strong>, so we group by record ID plus timestamp, count each stop once, and retain only records whose city is Berkeley. A traffic-related stop has at least one person’s primary reason recorded as “Traffic violation.” This includes any stop mode with that reason, rather than every vehicle stop.</p>
+<div id="c85515f8" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-11T22:52:28.520358Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-11T22:52:28.520265Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-11T22:52:28.579137Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-11T22:52:28.578716Z&quot;}}" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>manifest <span class="op">=</span> json.loads((QUESTION_DIR <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"sources.json"</span>).read_text())</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> source <span class="kw">in</span> manifest[<span class="st">"sources"</span>].values():</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    path <span class="op">=</span> QUESTION_DIR <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> source[<span class="st">"file"</span>]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> hashlib.sha256(path.read_bytes()).hexdigest() <span class="op">==</span> source[<span class="st">"sha256"</span>]</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>raw_collisions <span class="op">=</span> pd.read_csv(QUESTION_DIR <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"collisions_2021_2022.csv.gz"</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>raw_stops <span class="op">=</span> pd.read_csv(QUESTION_DIR <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"stops_2021_2022.csv.gz"</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>collisions <span class="op">=</span> prepare_collisions(raw_collisions)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>stops <span class="op">=</span> prepare_stops(raw_stops)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> collisions.event_id.duplicated().<span class="bu">any</span>()</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> stops.event_id.duplicated().<span class="bu">any</span>()</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> raw_stops.duplicated([<span class="st">"LEA_RecordID"</span>, <span class="st">"DateTimeSortable"</span>, <span class="st">"PersonNum"</span>]).<span class="bu">any</span>()</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>local_from_stamp <span class="op">=</span> pd.to_datetime(raw_stops.DateTimeSortable.astype(<span class="st">"Int64"</span>).astype(<span class="st">"string"</span>),</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                                  <span class="bu">format</span><span class="op">=</span><span class="st">"%Y%m</span><span class="sc">%d</span><span class="st">%H%M%S"</span>, errors<span class="op">=</span><span class="st">"coerce"</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>local_from_text <span class="op">=</span> pd.to_datetime(raw_stops.DateTimeOfStop, <span class="bu">format</span><span class="op">=</span><span class="st">"%m/</span><span class="sc">%d</span><span class="st">/%Y %H:%M"</span>, errors<span class="op">=</span><span class="st">"coerce"</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>time_mismatches <span class="op">=</span> <span class="bu">int</span>((local_from_stamp <span class="op">!=</span> local_from_text).<span class="bu">sum</span>())</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>hour_mismatches <span class="op">=</span> <span class="bu">int</span>((pd.to_numeric(raw_collisions.Time.<span class="bu">str</span>.split(<span class="st">":"</span>).<span class="bu">str</span>[<span class="dv">0</span>], errors<span class="op">=</span><span class="st">"coerce"</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>                       <span class="op">!=</span> raw_collisions.Hour).<span class="bu">sum</span>())</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> time_mismatches <span class="op">==</span> hour_mismatches <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>audit <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"measure"</span>: [<span class="st">"source_collision_rows"</span>, <span class="st">"source_stop_person_rows"</span>, <span class="st">"Berkeley_stop_person_rows"</span>,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>                <span class="st">"distinct_Berkeley_stops"</span>, <span class="st">"traffic_violation_stops"</span>, <span class="st">"collision_missing_hour"</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>                <span class="st">"stop_timestamp_mismatches"</span>, <span class="st">"collision_hour_mismatches"</span>, <span class="st">"source_midnight_collisions"</span>],</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"count"</span>: [<span class="bu">len</span>(raw_collisions), <span class="bu">len</span>(raw_stops), <span class="bu">int</span>(stops.person_rows.<span class="bu">sum</span>()), <span class="bu">len</span>(stops),</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>              <span class="bu">int</span>(stops.traffic_stop.<span class="bu">sum</span>()), <span class="bu">int</span>(collisions.hour.isna().<span class="bu">sum</span>()), time_mismatches,</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>              hour_mismatches, <span class="bu">int</span>(collisions.hour.eq(<span class="dv">0</span>).<span class="bu">sum</span>())],</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>audit.to_csv(QUESTION_DIR <span class="op">/</span> <span class="st">"tables"</span> <span class="op">/</span> <span class="st">"data_audit.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>display(audit)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>months <span class="op">=</span> pd.period_range(<span class="st">"2021-01"</span>, <span class="st">"2022-12"</span>, freq<span class="op">=</span><span class="st">"M"</span>)</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>monthly <span class="op">=</span> pd.DataFrame({<span class="st">"month"</span>: months.astype(<span class="bu">str</span>)})</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, frame <span class="kw">in</span> [(<span class="st">"collisions"</span>, collisions), (<span class="st">"stops"</span>, stops)]:</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    monthly[name] <span class="op">=</span> frame.date.dt.to_period(<span class="st">"M"</span>).value_counts().reindex(months, fill_value<span class="op">=</span><span class="dv">0</span>).to_numpy()</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> monthly[[<span class="st">"collisions"</span>, <span class="st">"stops"</span>]].gt(<span class="dv">0</span>).<span class="bu">all</span>().<span class="bu">all</span>()</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>monthly.to_csv(QUESTION_DIR <span class="op">/</span> <span class="st">"tables"</span> <span class="op">/</span> <span class="st">"monthly_coverage.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">measure</th>
+<th data-quarto-table-cell-role="th">count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>source_collision_rows</td>
+<td>1681</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>source_stop_person_rows</td>
+<td>10662</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Berkeley_stop_person_rows</td>
+<td>10256</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>distinct_Berkeley_stops</td>
+<td>9985</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>traffic_violation_stops</td>
+<td>5582</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>collision_missing_hour</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>stop_timestamp_mismatches</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>collision_hour_mismatches</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>source_midnight_collisions</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="method-and-assumptions" class="level2">
+<h2 class="anchored" data-anchor-id="method-and-assumptions">Method and assumptions</h2>
+<p>We count events at hours 00–23 and divide each series by its own total. Percentage-point differences show where stops represent a larger or smaller share of their own daily pattern. Each year is also plotted separately. We retain all hours for transparency and repeat the comparison without hour 00 because the source has no midnight-hour collisions.</p>
+<p>This is a description of recorded BPD activity, without exposure denominators such as traffic volume or officer hours. Reporting, enforcement priorities, pandemic-era travel, and missing records can affect the patterns. We do not assume event independence or use a significance test to turn these administrative records into a population sample.</p>
+<div id="590f7d17" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-11T22:52:28.580236Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-11T22:52:28.580176Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-11T22:52:28.591957Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-11T22:52:28.591621Z&quot;}}" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>hourly <span class="op">=</span> hourly_comparison(collisions, stops)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>hourly.to_csv(QUESTION_DIR <span class="op">/</span> <span class="st">"tables"</span> <span class="op">/</span> <span class="st">"hourly_comparison.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>yearly <span class="op">=</span> []</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> year <span class="kw">in</span> [<span class="dv">2021</span>, <span class="dv">2022</span>]:</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    table <span class="op">=</span> hourly_comparison(collisions.loc[collisions.date.dt.year.eq(year)],</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>                              stops.loc[stops.date.dt.year.eq(year)])</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    table.insert(<span class="dv">0</span>, <span class="st">"year"</span>, year)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    yearly.append(table)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>yearly <span class="op">=</span> pd.concat(yearly, ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>yearly.to_csv(QUESTION_DIR <span class="op">/</span> <span class="st">"tables"</span> <span class="op">/</span> <span class="st">"hourly_by_year.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> distribution_distance(table, stop_column):</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(<span class="fl">.5</span> <span class="op">*</span> (table[<span class="ss">f"</span><span class="sc">{</span>stop_column<span class="sc">}</span><span class="ss">_share"</span>] <span class="op">-</span> table.collisions_share).<span class="bu">abs</span>().<span class="bu">sum</span>())</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>without_midnight <span class="op">=</span> hourly_comparison(collisions.loc[collisions.hour.ne(<span class="dv">0</span>)], stops.loc[stops.hour.ne(<span class="dv">0</span>)])</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>sensitivity <span class="op">=</span> pd.DataFrame([</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"comparison"</span>: label, <span class="st">"hours"</span>: window, <span class="st">"total_variation"</span>: distribution_distance(table, column)}</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> label, column <span class="kw">in</span> [(<span class="st">"all stops vs collisions"</span>, <span class="st">"stops"</span>), (<span class="st">"traffic stops vs collisions"</span>, <span class="st">"traffic_stops"</span>)]</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> window, table <span class="kw">in</span> [(<span class="st">"all 24"</span>, hourly), (<span class="st">"exclude 00 and renormalize"</span>, without_midnight)]</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>sensitivity.to_csv(QUESTION_DIR <span class="op">/</span> <span class="st">"tables"</span> <span class="op">/</span> <span class="st">"midnight_sensitivity.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>display(sensitivity.<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">comparison</th>
+<th data-quarto-table-cell-role="th">hours</th>
+<th data-quarto-table-cell-role="th">total_variation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>all stops vs collisions</td>
+<td>all 24</td>
+<td>0.188</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>all stops vs collisions</td>
+<td>exclude 00 and renormalize</td>
+<td>0.159</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>traffic stops vs collisions</td>
+<td>all 24</td>
+<td>0.239</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>traffic stops vs collisions</td>
+<td>exclude 00 and renormalize</td>
+<td>0.218</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="7629eda6" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-11T22:52:28.592949Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-11T22:52:28.592894Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-11T22:52:28.779342Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-11T22:52:28.778856Z&quot;}}" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> {<span class="st">"collisions"</span>: <span class="st">"#c95b29"</span>, <span class="st">"stops"</span>: <span class="st">"#286995"</span>, <span class="st">"traffic_stops"</span>: <span class="st">"#39765b"</span>}</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> {<span class="st">"collisions"</span>: <span class="st">"Collisions"</span>, <span class="st">"stops"</span>: <span class="st">"All stops"</span>, <span class="st">"traffic_stops"</span>: <span class="st">"Traffic-violation stops"</span>}</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">4.2</span>), constrained_layout<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> column <span class="kw">in</span> colors:</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>].plot(hourly.hour, <span class="dv">100</span> <span class="op">*</span> hourly[<span class="ss">f"</span><span class="sc">{</span>column<span class="sc">}</span><span class="ss">_share"</span>], label<span class="op">=</span>labels[column],</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>                 color<span class="op">=</span>colors[column], marker<span class="op">=</span><span class="st">"o"</span>, markersize<span class="op">=</span><span class="dv">3</span>, linewidth<span class="op">=</span><span class="fl">1.8</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>                 linestyle<span class="op">=</span><span class="st">"--"</span> <span class="cf">if</span> column <span class="op">==</span> <span class="st">"traffic_stops"</span> <span class="cf">else</span> <span class="st">"-"</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Share of each dataset by local hour"</span>, xlabel<span class="op">=</span><span class="st">"Hour (America/Los_Angeles)"</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>            ylabel<span class="op">=</span><span class="st">"Share of events (%)"</span>, xticks<span class="op">=</span><span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">24</span>, <span class="dv">3</span>))</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>, frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].annotate(<span class="st">"No hour-00 collisions</span><span class="ch">\n</span><span class="st">in source"</span>, xy<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">0</span>), xytext<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">1.2</span>),</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>                 fontsize<span class="op">=</span><span class="dv">8</span>, arrowprops<span class="op">=</span>{<span class="st">"arrowstyle"</span>: <span class="st">"-&gt;"</span>, <span class="st">"color"</span>: <span class="st">"#555555"</span>})</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].bar(hourly.hour, hourly.stop_minus_collision_pp, color<span class="op">=</span>colors[<span class="st">"stops"</span>], width<span class="op">=</span><span class="fl">.75</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"#555555"</span>, linewidth<span class="op">=</span><span class="fl">.8</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"All-stop share minus collision share"</span>, xlabel<span class="op">=</span><span class="st">"Local hour"</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>            ylabel<span class="op">=</span><span class="st">"Difference (percentage points)"</span>, xticks<span class="op">=</span><span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">24</span>, <span class="dv">3</span>))</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axes:</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    ax.grid(axis<span class="op">=</span><span class="st">"y"</span>, alpha<span class="op">=</span><span class="fl">.2</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Berkeley hourly activity, 2021–2022"</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>path <span class="op">=</span> QUESTION_DIR <span class="op">/</span> <span class="st">"figures"</span> <span class="op">/</span> <span class="st">"hourly_patterns.png"</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>fig.savefig(path, dpi<span class="op">=</span><span class="dv">140</span>)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">3.8</span>), sharey<span class="op">=</span><span class="va">True</span>, constrained_layout<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> year, ax <span class="kw">in</span> <span class="bu">zip</span>([<span class="dv">2021</span>, <span class="dv">2022</span>], axes):</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    table <span class="op">=</span> yearly.loc[yearly.year.eq(year)]</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> column <span class="kw">in</span> colors:</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>        ax.plot(table.hour, <span class="dv">100</span> <span class="op">*</span> table[<span class="ss">f"</span><span class="sc">{</span>column<span class="sc">}</span><span class="ss">_share"</span>], color<span class="op">=</span>colors[column],</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>                label<span class="op">=</span>labels[column], linestyle<span class="op">=</span><span class="st">"--"</span> <span class="cf">if</span> column <span class="op">==</span> <span class="st">"traffic_stops"</span> <span class="cf">else</span> <span class="st">"-"</span>)</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span><span class="bu">str</span>(year), xlabel<span class="op">=</span><span class="st">"Local hour"</span>, xticks<span class="op">=</span><span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">24</span>, <span class="dv">3</span>))</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    ax.grid(axis<span class="op">=</span><span class="st">"y"</span>, alpha<span class="op">=</span><span class="fl">.2</span>)</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"Share of events (%)"</span>)</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>, frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>path <span class="op">=</span> QUESTION_DIR <span class="op">/</span> <span class="st">"figures"</span> <span class="op">/</span> <span class="st">"hourly_by_year.png"</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>fig.savefig(path, dpi<span class="op">=</span><span class="dv">140</span>)</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/hourly_patterns.png" class="img-fluid figure-img"></p>
+<figcaption>Hourly event shares and percentage-point differences</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/hourly_by_year.png" class="img-fluid figure-img"></p>
+<figcaption>Hourly distributions separately for 2021 and 2022</figcaption>
+</figure>
+</div>
+</section>
+<section id="results-and-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="results-and-limitations">Results and limitations</h2>
+<p>The following section is generated from the saved counts and also written to <code>narrative.md</code> for reuse in the main report. Total variation summarizes the difference between normalized distributions (0 means identical, 1 means no overlap); it is descriptive, not a test statistic with an independence-based p-value.</p>
+<div id="f45234fe" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-11T22:52:28.780456Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-11T22:52:28.780389Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-11T22:52:28.785906Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-11T22:52:28.785462Z&quot;}}" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>peaks <span class="op">=</span> {}</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> column <span class="kw">in</span> [<span class="st">"collisions"</span>, <span class="st">"stops"</span>, <span class="st">"traffic_stops"</span>]:</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    row <span class="op">=</span> hourly.loc[hourly[column].idxmax()]</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    peaks[column] <span class="op">=</span> {<span class="st">"hour"</span>: <span class="bu">int</span>(row.hour), <span class="st">"count"</span>: <span class="bu">int</span>(row[column]),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"share_pct"</span>: <span class="bu">float</span>(<span class="dv">100</span> <span class="op">*</span> row[<span class="ss">f"</span><span class="sc">{</span>column<span class="sc">}</span><span class="ss">_share"</span>])}</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>midday <span class="op">=</span> hourly.hour.between(<span class="dv">12</span>, <span class="dv">18</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>late <span class="op">=</span> hourly.hour.isin([<span class="dv">21</span>, <span class="dv">22</span>, <span class="dv">23</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>])</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> {<span class="st">"collision_events"</span>: <span class="bu">len</span>(collisions), <span class="st">"stop_events"</span>: <span class="bu">len</span>(stops),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>           <span class="st">"traffic_stop_events"</span>: <span class="bu">int</span>(stops.traffic_stop.<span class="bu">sum</span>()), <span class="st">"peaks"</span>: peaks,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>           <span class="st">"all_stop_total_variation"</span>: distribution_distance(hourly, <span class="st">"stops"</span>),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>           <span class="st">"all_stop_total_variation_without_midnight"</span>: distribution_distance(without_midnight, <span class="st">"stops"</span>)}</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>(QUESTION_DIR <span class="op">/</span> <span class="st">"tables"</span> <span class="op">/</span> <span class="st">"summary.json"</span>).write_text(json.dumps(summary, indent<span class="op">=</span><span class="dv">2</span>) <span class="op">+</span> <span class="st">"</span><span class="ch">\n</span><span class="st">"</span>)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="ss">f"""# Q5: Collisions and stops by time of day</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="ss">Tyler | Berkeley, 2021–2022</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="ss">## Motivation and method</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="ss">Do recorded collisions and stops occur at similar times? We compare each dataset's percentage of events by local hour. The supplied BPD Hub's collision layer and published October 2020–December 2023 stop CSV are the only event sources. The window is January 1, 2021 through December 31, 2022. Stop records are grouped by record ID and local timestamp to avoid counting multiple people in one stop as multiple stops; city must be Berkeley. Traffic-related stops have at least one person's primary reason recorded as Traffic violation.</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="ss">## Findings</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="ss">There are </span><span class="sc">{</span><span class="bu">len</span>(collisions)<span class="sc">:,}</span><span class="ss"> recorded collisions, </span><span class="sc">{</span><span class="bu">len</span>(stops)<span class="sc">:,}</span><span class="ss"> distinct Berkeley stops, and </span><span class="sc">{</span><span class="bu">int</span>(stops.traffic_stop.<span class="bu">sum</span>())<span class="sc">:,}</span><span class="ss"> traffic-violation stops. Collisions peak at </span><span class="sc">{</span>peaks[<span class="st">'collisions'</span>][<span class="st">'hour'</span>]<span class="sc">:02d}</span><span class="ss">:00–</span><span class="sc">{</span>peaks[<span class="st">'collisions'</span>][<span class="st">'hour'</span>]<span class="sc">:02d}</span><span class="ss">:59 (</span><span class="sc">{</span>peaks[<span class="st">'collisions'</span>][<span class="st">'count'</span>]<span class="sc">:,}</span><span class="ss">; </span><span class="sc">{</span>peaks[<span class="st">'collisions'</span>][<span class="st">'share_pct'</span>]<span class="sc">:.1f}</span><span class="ss">%). All stops peak at </span><span class="sc">{</span>peaks[<span class="st">'stops'</span>][<span class="st">'hour'</span>]<span class="sc">:02d}</span><span class="ss">:00–</span><span class="sc">{</span>peaks[<span class="st">'stops'</span>][<span class="st">'hour'</span>]<span class="sc">:02d}</span><span class="ss">:59 (</span><span class="sc">{</span>peaks[<span class="st">'stops'</span>][<span class="st">'count'</span>]<span class="sc">:,}</span><span class="ss">; </span><span class="sc">{</span>peaks[<span class="st">'stops'</span>][<span class="st">'share_pct'</span>]<span class="sc">:.1f}</span><span class="ss">%), as do traffic-violation stops (</span><span class="sc">{</span>peaks[<span class="st">'traffic_stops'</span>][<span class="st">'share_pct'</span>]<span class="sc">:.1f}</span><span class="ss">% of that subset).</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="ss">Hours 12–18 contain </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> hourly<span class="sc">.</span>loc[midday, <span class="st">'collisions_share'</span>]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.1f}</span><span class="ss">% of collisions and </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> hourly<span class="sc">.</span>loc[midday, <span class="st">'stops_share'</span>]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.1f}</span><span class="ss">% of stops. Hours 21–03 contain </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> hourly<span class="sc">.</span>loc[late, <span class="st">'collisions_share'</span>]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.1f}</span><span class="ss">% of collisions and </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> hourly<span class="sc">.</span>loc[late, <span class="st">'stops_share'</span>]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.1f}</span><span class="ss">% of stops. Thus the recorded hourly profiles differ: collisions are more concentrated in the afternoon, while stops have a larger late-evening share. See `figures/hourly_patterns.png`; `figures/hourly_by_year.png` separates the two years.</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="ss">The all-stop/collision total-variation distance is </span><span class="sc">{</span>summary[<span class="st">'all_stop_total_variation'</span>]<span class="sc">:.3f}</span><span class="ss">; excluding midnight from both datasets and renormalizing gives </span><span class="sc">{</span>summary[<span class="st">'all_stop_total_variation_without_midnight'</span>]<span class="sc">:.3f}</span><span class="ss">. This checks that the difference is not solely due to the midnight gap.</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="ss">## Assumptions and limitations</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="ss">The source contains **no hour-00 collision records** in this window. This is an unexplained recording/coverage concern, not evidence that no midnight collisions occurred. The plotted zero is a source count. Every other hour and all 24 months have records. Collision Hour agrees with the explicit Time field; the two stop timestamp fields agree. Agreement does not independently validate the source clocks.</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="ss">Recorded events are not all road activity. There are no traffic-volume, road-use, or officer-hour denominators. Reporting practices, pandemic-era travel and enforcement priorities can affect these patterns. We describe the available administrative records without treating them as independent random samples. Hourly alignment or mismatch does not show that stops cause, prevent, or respond to collisions.</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="ss">Sources: [provided BPD Hub](https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/search), [collisions](https://www.arcgis.com/home/item.html?id=fcb1720b81844fed9d2212ffe2f35c74), [published stop CSV](https://www.arcgis.com/home/item.html?id=35cc0ccb17ba400b93cba5db5a37b140). Exact URLs, filters, snapshot hashes and retrieval time are in `data/sources.json`; numerical results are in `tables/`.</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="ss">"""</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>(QUESTION_DIR <span class="op">/</span> <span class="st">"narrative.md"</span>).write_text(text)</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>display(Markdown(text))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="q5-collisions-and-stops-by-time-of-day" class="level1 cell-output cell-output-display cell-output-markdown">
+<h1>Q5: Collisions and stops by time of day</h1>
+<p>Tyler | Berkeley, 2021–2022</p>
+<section id="motivation-and-method" class="level2">
+<h2 class="anchored" data-anchor-id="motivation-and-method">Motivation and method</h2>
+<p>Do recorded collisions and stops occur at similar times? We compare each dataset’s percentage of events by local hour. The supplied BPD Hub’s collision layer and published October 2020–December 2023 stop CSV are the only event sources. The window is January 1, 2021 through December 31, 2022. Stop records are grouped by record ID and local timestamp to avoid counting multiple people in one stop as multiple stops; city must be Berkeley. Traffic-related stops have at least one person’s primary reason recorded as Traffic violation.</p>
+</section>
+<section id="findings" class="level2">
+<h2 class="anchored" data-anchor-id="findings">Findings</h2>
+<p>There are 1,681 recorded collisions, 9,985 distinct Berkeley stops, and 5,582 traffic-violation stops. Collisions peak at 16:00–16:59 (135; 8.0%). All stops peak at 22:00–22:59 (674; 6.8%), as do traffic-violation stops (7.8% of that subset).</p>
+<p>Hours 12–18 contain 50.0% of collisions and 35.3% of stops. Hours 21–03 contain 13.9% of collisions and 32.0% of stops. Thus the recorded hourly profiles differ: collisions are more concentrated in the afternoon, while stops have a larger late-evening share. See <code>figures/hourly_patterns.png</code>; <code>figures/hourly_by_year.png</code> separates the two years.</p>
+<p>The all-stop/collision total-variation distance is 0.188; excluding midnight from both datasets and renormalizing gives 0.159. This checks that the difference is not solely due to the midnight gap.</p>
+</section>
+<section id="assumptions-and-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="assumptions-and-limitations">Assumptions and limitations</h2>
+<p>The source contains <strong>no hour-00 collision records</strong> in this window. This is an unexplained recording/coverage concern, not evidence that no midnight collisions occurred. The plotted zero is a source count. Every other hour and all 24 months have records. Collision Hour agrees with the explicit Time field; the two stop timestamp fields agree. Agreement does not independently validate the source clocks.</p>
+<p>Recorded events are not all road activity. There are no traffic-volume, road-use, or officer-hour denominators. Reporting practices, pandemic-era travel and enforcement priorities can affect these patterns. We describe the available administrative records without treating them as independent random samples. Hourly alignment or mismatch does not show that stops cause, prevent, or respond to collisions.</p>
+<p>Sources: <a href="https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/search">provided BPD Hub</a>, <a href="https://www.arcgis.com/home/item.html?id=fcb1720b81844fed9d2212ffe2f35c74">collisions</a>, <a href="https://www.arcgis.com/home/item.html?id=35cc0ccb17ba400b93cba5db5a37b140">published stop CSV</a>. Exact URLs, filters, snapshot hashes and retrieval time are in <code>data/sources.json</code>; numerical results are in <code>tables/</code>.</p>
+</section>
+</section>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Code MIT. Text and figures CC-BY 4.0. Data belongs to the City of Berkeley.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

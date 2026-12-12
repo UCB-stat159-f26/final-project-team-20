@@ -1,5 +1,7 @@
 # Q2: Weekday vs. weekend activity
 
+## Question
+
 Are weekends associated with different patterns of police activity than weekdays?
 
 Owner: Gerald Liu. Datasets: Calls for Service, Crime Data ("Berkeley PD Cases 2016 to Current"). Compare daily volume, hourly timing and the mix of call and crime types on weekends (Sat-Sun) and weekdays, 2021-2025.
@@ -13,7 +15,7 @@ Status: complete
 - `analysis.ipynb`: full analysis; writes to `figures/` and `tables/`
 - `narrative.md`: this question's section of the final report
 
-## How to run
+## Method
 
 Put `callsforservice_csv.csv` ("Calls for Service") and `Berkeley_PD_Cases_2016_to_Current.csv` ("Berkeley PD Cases 2016 to Current") from the Transparency Hub in `data/raw/`, then from the repository root run `make q02`. It takes about a minute because the permutation tests shuffle 10,000 times.
 
