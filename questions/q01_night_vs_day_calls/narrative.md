@@ -4,7 +4,7 @@ Owner: Gerald Liu
 
 *Do certain types of police calls happen more frequently at night than during the day?*
 
-## Motivation
+## Question
 
 Police staffing, dispatch priorities and community services all depend on *when* different kinds of problems happen. If some call types are concentrated at night, that matters for night-shift staffing and for non-police alternatives (for example, noise or mental-health response) that may only operate during the day. We wanted to see whether Berkeley's call types have distinct daily rhythms, beyond the overall rise and fall in call volume.
 
@@ -15,7 +15,7 @@ Police staffing, dispatch priorities and community services all depend on *when*
 - **Timestamps are UTC.** The raw data marks times with `+00`. We confirmed this: after converting to Pacific time, call volume bottoms out at 4-5am and peaks mid-day, as expected. Without the conversion every call would be shifted 7-8 hours.
 - **Descriptive only.** We describe when calls occur and make no causal claims.
 
-## Method justification
+## Method
 
 We fixed the night window (8:00pm-3:59am) in our proposal before looking at the data, so the cut-off could not be tuned to produce a result. We compared each call type's night share with the night share of **all** calls (26%), rather than with 50%. Overall volume is much lower at night, so even a "nocturnal" call type may have most of its calls during the day.
 
@@ -46,5 +46,7 @@ The heatmap shows these rhythms directly. Noise calls build from 8pm and peak at
 - Traffic calls split. Parking, abandoned vehicles and traffic hazards are daytime calls, but traffic stops lean toward night.
 
 **Robustness.** The ranking of call types barely changes when officer-initiated calls are removed (Spearman rank correlation with the main result = 0.98) or when night is redefined as 10pm-6am (0.96). In both checks, noise disturbances and loud reports remain the most nocturnal types.
+
+## Limitations
 
 **Limitations.** Call times reflect when calls were made, not when incidents began, which pushes delayed reports into daytime. Officer-initiated calls (about a quarter of the total) reflect patrol staffing. Dispatcher categories are assigned at the time of the call and may not match what officers found.

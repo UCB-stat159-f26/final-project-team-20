@@ -1,5 +1,7 @@
 # Q1: Night vs. day calls
 
+## Question
+
 Do certain types of police calls happen more frequently at night than during the day?
 
 Owner: Gerald Liu. Dataset: Calls for Service. Compare how often each call type occurs at night (8pm-4am) versus during the day, 2021-2025.
@@ -13,6 +15,6 @@ Status: complete
 - `analysis.ipynb`: full analysis; writes to `figures/` and `tables/`
 - `narrative.md`: this question's section of the final report
 
-## How to run
+## Method
 
 Put `callsforservice_csv.csv` (Transparency Hub, "Calls for Service") in `data/raw/`, then from the repository root run `make q01`. This executes the notebook and runs the tests.

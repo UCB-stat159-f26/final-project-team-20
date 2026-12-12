@@ -4,7 +4,7 @@ Owner: Gerald Liu
 
 *Are weekends associated with different patterns of police activity compared with weekdays?*
 
-## Motivation
+## Question
 
 A common assumption is that weekends, with nightlife, parties and people off work, are when police are busiest. If that is true, it matters for scheduling. If it is not, it is worth knowing what *does* change on weekends. We compared weekends and weekdays on three things: total volume, timing within the day, and the mix of call and crime types, using both Calls for Service and reported crimes.
 
@@ -16,7 +16,7 @@ A common assumption is that weekends, with nightlife, parties and people off wor
 - **One case = one crime.** The raw Cases file has one row per charge. We keep one row per case number, so a case with three charges counts once (51,377 cases in 2021-2025).
 - **Timestamps are UTC** and are converted to Pacific time before taking the day or hour.
 
-## Method justification
+## Method
 
 We restricted both datasets to **2021-2025**, the full years both cover, so calls and crimes describe the same period. To compare volume, we counted records per calendar day (including days with zero) and compared the mean weekend day with the mean weekday. We tested the difference with a **permutation test** (10,000 label shuffles, fixed seed) rather than a t-test, because it makes no normality assumption about daily counts. Because there are about 2.5 times as many weekdays as weekend days, the hourly comparison uses the *average count per hour per day*, which puts the two groups on the same scale. For the type mix we compare each category's **share** of weekday records with its share of weekend records, which separates "different mix" from "different volume". We repeated the volume test without officer-initiated calls, because those reflect staffing rather than public demand.
 
@@ -53,5 +53,7 @@ The midnight and noon spikes in the crime chart come from estimated occurrence t
 - **Crime types that shrink on weekends:** fraud and forgery, narcotics violations, identity theft and felony theft.
 
 **Hypothesis check.** Our hypothesis, that calls and crimes shift later into the night on weekends and the call mix changes, was **supported**. The surprise was in total volume: weekends have about 11% *fewer* calls and reported crimes per day than weekdays, not more.
+
+## Limitations
 
 **Limitations.** Crime occurrence times are often estimates, so hour-level crime patterns should be read loosely. Holidays are counted by day of week (a holiday Monday counts as a weekday). The calendar-day definition splits Friday night. Daily counts are not perfectly independent, but the differences are large relative to day-to-day variation. Calls and cases are different measures: calls count requests for service, while cases count formally reported crimes.

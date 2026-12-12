@@ -4,7 +4,7 @@ Owner: Kassem Lim
 
 This file is this question's section of the final report. The main narrative displays it and does not recompute the analysis.
 
-## Motivation
+## Question
 
 Calls for service are how most police work begins: someone phones, dials 911 or files an
 online report. Some of those calls are about crimes, many are not (alarms, noise, welfare
@@ -39,7 +39,7 @@ calls for each reported crime.
   misplaced.
 - **Coverage gaps.** UCPD calls and incidents on the UC Berkeley campus are not in BPD data.
 
-## Method justification
+## Method
 
 A ratio of calls to crimes within the same neighborhood cancels out the neighborhood's size,
 so large and small areas can be compared without population data. Before comparing ratios we
