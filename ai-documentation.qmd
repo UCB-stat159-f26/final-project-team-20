@@ -1,0 +1,5 @@
+---
+title: "AI documentation"
+---
+
+{{< include ai-documentation.txt >}}

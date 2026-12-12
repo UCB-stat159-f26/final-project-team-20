@@ -1,0 +1,61 @@
+project:
+  type: website
+  output-dir: docs
+  render:
+    - index.qmd
+    - ai-documentation.qmd
+    - report/main_narrative.ipynb
+    - contributions/README.md
+    - contributions/gerald.md
+    - contributions/kassem.md
+    - contributions/tyler.md
+    - contributions/lukas.md
+    - questions/q01_night_vs_day_calls/analysis.ipynb
+    - questions/q02_weekday_vs_weekend/analysis.ipynb
+    - questions/q03_crime_vs_stops/analysis.ipynb
+    - questions/q04_crime_vs_calls_by_neighborhood/analysis.ipynb
+    - questions/q05_collisions_stops_by_hour/analysis.ipynb
+    - questions/q06_collisions_stops_by_area/analysis.ipynb
+    - questions/q07_calls_vs_crime_monthly/analysis.ipynb
+    - questions/q08_call_hotspots_vs_collisions/analysis.ipynb
+
+website:
+  title: "Team 20"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: report/main_narrative.ipynb
+        text: Main Narrative
+      - text: Questions
+        menu:
+          - text: "Gerald — Q1 Night vs. day"
+            href: questions/q01_night_vs_day_calls/analysis.ipynb
+          - text: "Gerald — Q2 Weekday vs. weekend"
+            href: questions/q02_weekday_vs_weekend/analysis.ipynb
+          - text: "Kassem — Q3 Crime vs. stops"
+            href: questions/q03_crime_vs_stops/analysis.ipynb
+          - text: "Kassem — Q4 Crime vs. calls"
+            href: questions/q04_crime_vs_calls_by_neighborhood/analysis.ipynb
+          - text: "Tyler — Q5 Collisions and stops by hour"
+            href: questions/q05_collisions_stops_by_hour/analysis.ipynb
+          - text: "Tyler — Q6 Collisions and stops by area"
+            href: questions/q06_collisions_stops_by_area/analysis.ipynb
+          - text: "Lukas — Q7 Calls vs. crime by month"
+            href: questions/q07_calls_vs_crime_monthly/analysis.ipynb
+          - text: "Lukas — Q8 Call hotspots vs. collisions"
+            href: questions/q08_call_hotspots_vs_collisions/analysis.ipynb
+    right:
+      - href: ai-documentation.qmd
+        text: AI Documentation
+      - href: contributions/README.md
+        text: Contributions
+  page-footer: "Code MIT. Text and figures CC-BY 4.0. Data belongs to the City of Berkeley."
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+
+execute:
+  enabled: false

@@ -17,4 +17,7 @@ dependencies:
   - pytest
   - pyarrow
   - requests
+  - shapely
+  - urllib3
+  - ipython
   # add your packages as new lines at the end of this list; do not reorder or reformat

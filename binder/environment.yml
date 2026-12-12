@@ -1,0 +1,23 @@
+name: stat159-final
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pandas
+  - numpy
+  - scipy
+  - statsmodels
+  - matplotlib
+  - seaborn
+  - geopandas
+  - folium
+  - jupyter
+  - ipykernel
+  - nbconvert
+  - pytest
+  - pyarrow
+  - requests
+  - shapely
+  - urllib3
+  - ipython
+  # add your packages as new lines at the end of this list; do not reorder or reformat
