@@ -5,7 +5,7 @@ ENV_NAME := stat159-final
 help:
 	@echo "make env     create or update the $(ENV_NAME) conda environment"
 	@echo "make test    run pytest (questions/, importlib mode)"
-	@echo "make all     execute the audit notebook and every question notebook"
+	@echo "make all     execute the audit, every question notebook, and the main narrative"
 	@echo "make site    render the Quarto site into docs/"
 	@echo "make clean   remove caches (not data, figures, or docs/)"
 	@echo "make q01     execute that question's notebook and its tests"
@@ -20,7 +20,7 @@ test:
 
 # Executes notebooks in place. Q7 and Q8 call download_data.py first.
 all:
-	jupyter nbconvert --to notebook --execute --inplace audit/*.ipynb questions/*/analysis.ipynb
+	jupyter nbconvert --to notebook --execute --inplace audit/*.ipynb questions/*/analysis.ipynb report/main_narrative.ipynb
 
 site:
 	quarto render
