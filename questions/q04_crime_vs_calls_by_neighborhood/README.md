@@ -42,6 +42,26 @@ live, so a new download can differ from the snapshot below. Download dates are U
 Row counts include every row in the file. The two hub CSVs start with an unnamed row-index
 column. Despite its title, the calls file starts on 2021-01-01.
 
+### Which files `load_raw` accepts
+
+The BPD tables come in several exports with different column spellings and time formats.
+`load_raw` maps them to the names the code uses and converts every time to
+America/Los_Angeles local time.
+
+| Kind | File | Column names | Time stored as | Has `lat`/`lon` |
+| --- | --- | --- | --- | --- |
+| calls | `berkeley_pd_calls_for_service_2019_current.csv` (used in the analysis) | `Incident Number` | text with offset, e.g. `2026-12-09 05:41:45-08:00` | – |
+| calls | `callsforservice_csv.csv` (the team's common file) | `Incident_Number` | UTC text, e.g. `2026/12/09 13:41:45+00` | – |
+| crime | `berkeley_pd_cases_latlon_2024_current.csv` (used in the analysis) | `Case_Number` | UTC milliseconds | yes |
+| crime | `Berkeley_PD_Cases_2016_to_Current.csv` (the team's common file) | `Case_Number` | UTC text | no |
+| crime | `berkeley_pd_cases_2016_current.csv` (hub CSV) | `Case Number` | local text | no |
+
+The two calls files agree. All 362,868 incidents they share get the same local time, block
+and source, and both give the same counts in the window (144,913 calls, 107,164 from the
+community), so either file can be used for the calls. Crime files without `lat`/`lon` load
+with empty coordinates and a warning. They cannot place crimes in neighborhoods or build
+the block lookup, so the analysis uses `cases_latlon` for crime.
+
 ## Data decisions
 
 - **Window.** 2024-01-01 to 2026-05-26 inclusive, in America/Los_Angeles local dates.
