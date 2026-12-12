@@ -17,4 +17,4 @@ Status: complete
 
 ## Method
 
-Put `callsforservice_csv.csv` (Transparency Hub, "Calls for Service") in `data/raw/`, then from the repository root run `make q01`. This executes the notebook and runs the tests.
+Put `callsforservice_csv.csv` (Transparency Hub, "Calls for Service") in `data/raw/`, then from the repository root run `make q01`. This executes the notebook and runs the tests. If the file is missing, the notebook downloads it automatically (the ArcGIS feature-service export with UTC `+00` times, the format `parse_bpd_datetime` reads), so it also runs on a fresh clone or on Binder; to download it by hand, run `python questions/q01_night_vs_day_calls/download_data.py`. If `data/raw/` already has a `callsforservice_csv.csv` in another format (Q7's script saves the Hub CSV under the same name), the notebook stops and explains how to fix it instead of reading the wrong file.
