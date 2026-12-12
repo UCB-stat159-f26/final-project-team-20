@@ -514,3 +514,69 @@ def test_area_correlation_errors() -> None:
         functions.area_correlation(pd.DataFrame({"x": [], "y": []}), "x", "y")
     with pytest.raises(KeyError):
         functions.area_correlation(pd.DataFrame({"x": [1, 2, 3]}), "x", "y")
+
+
+# ------------------------------------------------- get_data (no network)
+
+_GD_PATH = Path(__file__).with_name("get_data.py")
+_GD_SPEC = spec_from_file_location(f"get_data_{_GD_PATH.parent.name}", _GD_PATH)
+get_data = module_from_spec(_GD_SPEC)
+assert _GD_SPEC is not None and _GD_SPEC.loader is not None
+_GD_SPEC.loader.exec_module(get_data)
+
+
+def test_get_data_lists_every_notebook_file() -> None:
+    assert set(get_data.NOTEBOOK_FILES) <= set(get_data.FILES)
+
+
+def test_missing_files_reports_absent_and_empty_in_order(tmp_path) -> None:
+    (tmp_path / "a.csv").write_text("x\n1\n")
+    (tmp_path / "empty.csv").write_text("")
+    assert get_data.missing_files(["a.csv", "b.csv", "empty.csv"], tmp_path) == ["b.csv", "empty.csv"]
+    assert get_data.missing_files([], tmp_path) == []
+
+
+def test_ensure_raw_keeps_existing_files_without_downloading(tmp_path, monkeypatch) -> None:
+    for name in get_data.NOTEBOOK_FILES:
+        (tmp_path / name).write_text("already here\n")
+
+    def no_network(source, out):
+        raise AssertionError("ensure_raw must not download files that exist")
+
+    monkeypatch.setattr(get_data, "_fetch", no_network)
+    assert get_data.ensure_raw(get_data.NOTEBOOK_FILES, tmp_path) == []
+
+
+def test_ensure_raw_downloads_only_missing_files(tmp_path, monkeypatch) -> None:
+    first, *rest = get_data.NOTEBOOK_FILES
+    for name in rest:
+        (tmp_path / name).write_text("already here\n")
+    fetched = []
+
+    def fake_fetch(source, out):
+        fetched.append(out.name)
+        out.write_text("downloaded\n")
+
+    monkeypatch.setattr(get_data, "_fetch", fake_fetch)
+    assert get_data.ensure_raw(get_data.NOTEBOOK_FILES, tmp_path) == [first]
+    assert fetched == [first + ".part"]  # written under a temporary name, then renamed
+    assert (tmp_path / first).read_text() == "downloaded\n"
+    assert not (tmp_path / (first + ".part")).exists()
+
+
+def test_failed_download_raises_clear_error_and_leaves_no_partial_file(tmp_path, monkeypatch) -> None:
+    name = get_data.NOTEBOOK_FILES[0]
+
+    def broken_fetch(source, out):
+        out.write_text("half a fi")
+        raise OSError("connection reset")
+
+    monkeypatch.setattr(get_data, "_fetch", broken_fetch)
+    with pytest.raises(RuntimeError, match=f"Could not download {name}.*by hand"):
+        get_data.ensure_raw([name], tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_download_rejects_unknown_file(tmp_path) -> None:
+    with pytest.raises(KeyError, match="not a file"):
+        get_data.download("unknown.csv", tmp_path)
