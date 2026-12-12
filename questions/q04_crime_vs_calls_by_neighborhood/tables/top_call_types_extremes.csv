@@ -1,0 +1,31 @@
+neighborhood,rank,call_type,share_pct
+Live Oak,1,CFS 1033A - Audible Alarm,15.4
+Live Oak,2,CFS 415 - Disturbance,6.8
+Live Oak,3,CFS 1042 - Welfare Check,6.7
+Live Oak,4,CFS W911 - Wireless 911,6.5
+Live Oak,5,CFS SUSCIR - Susp. Circ.,5.3
+Berkeley Marina,1,CFS 1033A - Audible Alarm,10.2
+Berkeley Marina,2,CFS 415 - Disturbance,9.8
+Berkeley Marina,3,CFS AID - Aid to Citizen,6.8
+Berkeley Marina,4,CFS W911 - Wireless 911,6.5
+Berkeley Marina,5,CFS 1042 - Welfare Check,6.4
+Northbrae,1,CFS 1033A - Audible Alarm,13.9
+Northbrae,2,CFS 415 - Disturbance,11.0
+Northbrae,3,CFS W911 - Wireless 911,6.3
+Northbrae,4,CFS 1042 - Welfare Check,5.7
+Northbrae,5,CFS A911 - Ascertain 911,5.3
+University of California Berkeley,1,CFS 415 - Disturbance,11.6
+University of California Berkeley,2,CFS 415E - Noise Disturbance,8.2
+University of California Berkeley,3,CFS 1033A - Audible Alarm,6.8
+University of California Berkeley,4,CFS W911 - Wireless 911,6.5
+University of California Berkeley,5,CFS 1042 - Welfare Check,5.4
+Gilman,1,CFS 415 - Disturbance,14.4
+Gilman,2,CFS 1033A - Audible Alarm,13.5
+Gilman,3,CFS W911 - Wireless 911,7.6
+Gilman,4,CFS AID - Aid to Citizen,6.5
+Gilman,5,CFS 602L - Trespassing,4.4
+Northwest Berkeley,1,CFS 1033A - Audible Alarm,12.3
+Northwest Berkeley,2,CFS 415 - Disturbance,11.1
+Northwest Berkeley,3,CFS 484 - Theft,9.9
+Northwest Berkeley,4,CFS W911 - Wireless 911,8.2
+Northwest Berkeley,5,CFS 1042 - Welfare Check,5.4

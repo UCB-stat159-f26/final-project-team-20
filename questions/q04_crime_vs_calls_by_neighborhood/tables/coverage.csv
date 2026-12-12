@@ -1,0 +1,4 @@
+dataset,records,placed,not_placed_reason,placed_pct
+crime cases,23279,22430,"702 no coordinates, 147 outside all neighborhoods",96.4
+community calls,107164,104726,block address not in crime lookup,97.7
+all calls,144913,141278,block address not in crime lookup,97.5
