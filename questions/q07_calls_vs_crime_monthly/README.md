@@ -10,7 +10,7 @@ Owner: Lukas. The written results are in `narrative.md`.
 
 Calls for Service (`data/raw/callsforservice_csv.csv`) and Cases (`data/raw/Berkeley_PD_Cases_2016_to_Current.csv`), January 2021 through June 2026. Reported crime is the number of distinct case numbers, not statute rows and not arrests.
 
-If either file is missing, run this from the repository root. It writes into `data/raw/` and skips files that are already there. The URLs in the script are `TODO_URL` until they are filled in.
+If either file is missing, run this from the repository root. It writes into `data/raw/` and skips files that are already there.
 
 ```bash
 python questions/q07_calls_vs_crime_monthly/download_data.py

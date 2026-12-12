@@ -10,7 +10,7 @@ Owner: Lukas. The written results are in `narrative.md`.
 
 Calls for Service (`data/raw/callsforservice_csv.csv`) and the collision file matching `data/raw/Collision_Data*.csv`, January 2021 through June 2026. Calls have no coordinates, so the comparison uses a normalized street name.
 
-If either file is missing, run this from the repository root. It writes into `data/raw/` and skips files that are already there. The URLs in the script are `TODO_URL` until they are filled in.
+If either file is missing, run this from the repository root. It writes into `data/raw/` and skips files that are already there.
 
 ```bash
 python questions/q08_call_hotspots_vs_collisions/download_data.py

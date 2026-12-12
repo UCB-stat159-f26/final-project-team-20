@@ -19,7 +19,6 @@ test:
 	pytest
 
 # Executes notebooks in place. Q7 and Q8 call download_data.py first.
-# Those scripts still have TODO_URL, so a fresh clone stops there until the URLs are filled in.
 all:
 	jupyter nbconvert --to notebook --execute --inplace audit/*.ipynb questions/*/analysis.ipynb
 
